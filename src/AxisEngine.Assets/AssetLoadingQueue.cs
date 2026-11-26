@@ -5,8 +5,8 @@ namespace AxisEngine.Assets
 {
     public class AssetLoadingQueue : IAssetLoadingQueue
     {
-        private readonly Queue<(Type, MetaData)> _loadingQueue;
-        private readonly Dictionary<Type, IAssetImporter> _assetImporters;
+        private readonly Queue<MetaData> _loadingQueue;
+        private readonly Dictionary<string, IAssetImporter> _assetImporters;
         private readonly IAssetManager _assetManager;
 
         private int _countLoadingTheFrame = 0;
@@ -17,56 +17,48 @@ namespace AxisEngine.Assets
         {
             _assetManager = assetManager;
 
-            _loadingQueue = new Queue<(Type, MetaData)>();
-            _assetImporters = new Dictionary<Type, IAssetImporter>();
+            _loadingQueue = new Queue<MetaData>();
+            _assetImporters = new Dictionary<string, IAssetImporter>();
         }
 
-        private async Task<IAsset> LoadAsset(Type type, MetaData metaData)
+        private async Task<IAsset> LoadAsset(MetaData metaData)
         {
-            var assetImporter = GetAssetImporter(type);
+            var assetImporter = GetAssetImporter(metaData.Extension);
 
             return await Task.Run(async () =>
                 await assetImporter.Import(metaData));
         }
 
-        public void AddToQueue(Type type, MetaData metaData)
+        public void AddToQueue(MetaData metaData)
         {
-            _loadingQueue.Enqueue((type, metaData));
+            _loadingQueue.Enqueue(metaData);
         }
 
         public void LoadAll()
         {
             _countLoadingTheFrame = 0;
 
-            try
+            while (_loadingQueue.Count > 0 && _countLoadingTheFrame <= MaxLoadingTheFrame)
             {
-                while (_loadingQueue.Count > 0 && _countLoadingTheFrame <= MaxLoadingTheFrame)
-                {
-                    (Type, MetaData) data = _loadingQueue.Dequeue();
+                var data = _loadingQueue.Dequeue();
 
-                    var asset = LoadAsset(data.Item1, data.Item2).Result;
+                var asset = LoadAsset(data).Result;
 
-                    _assetManager.RegisterAsset(data.Item1, asset);
+                _assetManager.RegisterAsset(asset);
 
-                    _countLoadingTheFrame++;
-                }
+                _countLoadingTheFrame++;
             }
-            catch(Exception e)
-            {
-                Console.WriteLine(e.Message);
-            }
-
-            
         }
 
         public void RegisterAssetImporter(IAssetImporter assetImporter)
         {
-            _assetImporters[assetImporter.SupportedAsset] = assetImporter;
+            foreach(var extension in assetImporter.SupportedAssets)
+                _assetImporters[extension] = assetImporter;
         }
 
-        public IAssetImporter GetAssetImporter(Type type)
+        public IAssetImporter GetAssetImporter(string extension)
         {
-            return _assetImporters.TryGetValue(type, out var assetImporter) ? assetImporter : throw new KeyNotFoundException($"AssetImporter with supported type {type} not found.");
+            return _assetImporters.TryGetValue(extension, out var assetImporter) ? assetImporter : throw new KeyNotFoundException($"AssetImporter with supported extension: {extension} not found.");
         }
     }
 }

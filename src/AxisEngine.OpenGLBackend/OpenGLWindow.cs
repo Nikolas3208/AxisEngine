@@ -1,5 +1,6 @@
 ﻿using AxisEngine.Core.Graphics;
 using AxisEngine.Core.Graphics.Abstractions;
+using AxisEngine.Core.Graphics.Events;
 using AxisEngine.Mathematics;
 using OpenTK.Graphics.OpenGL4;
 using OpenTK.Windowing.Desktop;
@@ -16,12 +17,12 @@ namespace AxisEngine.OpenGLBackend
         public event Action<EventArgsResize>? OnResize;
         public event Action? OnClose;
 
-        public OpenGLWindow(GraphicsContext context)
+        public OpenGLWindow(WindowOptions options)
         {
             var nativeWindowSettings = new NativeWindowSettings()
             {
-                Title = context.Title,
-                ClientSize = new OpenTK.Mathematics.Vector2i(context.Width, context.Height)
+                Title = options.Title,
+                ClientSize = new OpenTK.Mathematics.Vector2i(options.Width, options.Height)
             };
 
             _window = new GameWindow(GameWindowSettings.Default, nativeWindowSettings);

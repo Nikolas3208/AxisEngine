@@ -2,11 +2,11 @@
 {
     public interface IAssetLoadingQueue
     {
-        void AddToQueue(Type type, MetaData metaData);
+        void AddToQueue(MetaData metaData);
 
         void RegisterAssetImporter(IAssetImporter assetImporter);
 
-        IAssetImporter GetAssetImporter(Type type);
+        IAssetImporter GetAssetImporter(string extension);
 
         void LoadAll();
     }

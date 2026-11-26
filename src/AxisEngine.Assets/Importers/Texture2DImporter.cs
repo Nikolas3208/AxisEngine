@@ -7,7 +7,7 @@ namespace AxisEngine.Assets.Importers
 {
     public class Texture2DImporter : IAssetImporter
     {
-        public Type SupportedAsset => typeof(Texture2DAsset);
+        public string[] SupportedAssets => [".png", ".jpg", ".jpeg"];
 
         public async Task<IAsset> Import(MetaData metaData)
         {

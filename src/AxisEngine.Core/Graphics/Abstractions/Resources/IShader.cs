@@ -1,8 +1,9 @@
-﻿using AxisEngine.Mathematics;
+﻿using AxisEngine.Core.Resources;
+using AxisEngine.Mathematics;
 
 namespace AxisEngine.Core.Graphics.Abstractions.Resources
 {
-    public interface IShader : IDisposable
+    public interface IShader : IResource
     {
         int Handle { get; }
 

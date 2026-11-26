@@ -7,7 +7,7 @@ namespace AxisEngine.Assets.Importers
 {
     public class ShaderImporter : IAssetImporter
     {
-        public Type SupportedAsset => typeof(ShaderAsset);
+        public string[] SupportedAssets => [".shader",".glsl"];
 
         public async Task<IAsset> Import(MetaData metaData)
         {

@@ -6,7 +6,7 @@ namespace AxisEngine.Assets
 {
     public class AssetManager : IAssetManager
     {
-        private readonly Dictionary<Type, IAssetDatabase> _assetDatabases;
+        private readonly Dictionary<Guid, IAsset> _assets;
         private readonly Dictionary<Guid, AssetStatus> _assetsStatus;
         private readonly Dictionary<Guid, MetaData> _metaDatas;
 
@@ -20,7 +20,7 @@ namespace AxisEngine.Assets
         {
             _baseAssetFolder = baseAssetFolder;
 
-            _assetDatabases = new Dictionary<Type, IAssetDatabase>();
+            _assets = new Dictionary<Guid, IAsset>();
             _assetsStatus = new Dictionary<Guid, AssetStatus>();
             _metaDatas = new Dictionary<Guid, MetaData>();
 
@@ -29,43 +29,6 @@ namespace AxisEngine.Assets
                 IncludeFields = true,
                 WriteIndented = true,
             };
-        }
-
-        private IAssetDatabase<T> GetOrCreateAssetDatabase<T>() where T : struct, IAsset
-        {
-            var type = typeof(T);
-
-            if (_assetDatabases.TryGetValue(type, out var assetDatabase))
-                return (IAssetDatabase<T>)assetDatabase;
-
-            var newAssetDatabase = new AssetDatabase<T>();
-
-            _assetDatabases.Add(type, newAssetDatabase);
-
-            return newAssetDatabase;
-        }
-
-        public void CreateAssetDatabase<T>() where T : struct, IAsset
-        {
-            var type = typeof(T);
-
-            if (_assetDatabases.ContainsKey(type))
-                return;
-
-            var newAssetDatabase = new AssetDatabase<T>();
-
-            _assetDatabases.Add(type, newAssetDatabase);
-        }
-
-        private IAssetDatabase<T> GetAssetDatabase<T>() where T : struct, IAsset
-        {
-
-            return _assetDatabases.TryGetValue(typeof(T), out var assetDatabase) ? (IAssetDatabase<T>)assetDatabase : throw new KeyNotFoundException($"AssetDatabas from the type {typeof(T)} not found.");
-        }
-
-        private IAssetDatabase GetAssetDatabase(Type type)
-        {
-            return _assetDatabases.TryGetValue(type, out var assetDatabase) ? assetDatabase : throw new KeyNotFoundException($"AssetDatabas from the type {type} not found.");
         }
 
         private void SaveMetaData(string path, MetaData metaData)
@@ -80,81 +43,57 @@ namespace AxisEngine.Assets
             _assetLoadingQueue = assetLoadingQueue;
         }
 
-        public (AssetStatus, T?) GetAsset<T>(Guid id) where T : struct, IAsset
+        public AssetStatus TryGet(Guid id, out IAsset? asset)
         {
-            var assetStatus = GetAssetStatus(id);
+            asset = null;
 
-            if(assetStatus == AssetStatus.Loading)
-                return (AssetStatus.Loading, null);
+            if(_assets.TryGetValue(id, out asset))
+            {
+                return AssetStatus.Ready;
+            }
 
-            if(assetStatus == AssetStatus.Failed)
-                return (AssetStatus.Failed, null);
+            if (_assetsStatus.TryGetValue(id, out AssetStatus status) && status == AssetStatus.Failed)
+            {
+                return AssetStatus.Failed;
+            }
 
-            if (assetStatus == AssetStatus.Ready)
-                return (assetStatus, GetAssetDatabase<T>().GetAsset(id));
+            if (!_metaDatas.TryGetValue(id, out var metaData))
+                return AssetStatus.Failed;
 
-            var metaData = GetMetaData(id);
+            _assetsStatus[id] = AssetStatus.Loading;
+            _assetLoadingQueue.AddToQueue(metaData);
 
-            CreateAssetDatabase<T>();
+            return AssetStatus.Loading;
+        }
 
-            _assetLoadingQueue.AddToQueue(typeof(T), metaData);
+        public AssetStatus TryGet<T>(Guid id, out T? asset) where T : IAsset
+        {
+            return TryGet(id, out asset);
+        }
 
-            return (AssetStatus.Loading, null);
+        public T? GetAsset<T>(Guid id) where T : IAsset
+        {
+            throw new NotImplementedException();
         }
 
         public AssetStatus GetAssetStatus(Guid id)
         {
-            if (_assetsStatus.TryGetValue(id, out var assetStatus))
-                return assetStatus;
-
-            _assetsStatus.Add(id, AssetStatus.NotLoad);
+            if (_assetsStatus.TryGetValue(id, out var status))
+                return status;
 
             return AssetStatus.NotLoad;
         }
 
-        public void RegisterAsset(Type type, IAsset asset)
+        public void RegisterAsset(IAsset asset)
         {
-            if (asset == null)
-                throw new Exception();
-
-            GetAssetDatabase(type).AddAsset(asset);
-
-            var metaData = new MetaData(asset.Id, asset.Name, asset.FilePath, asset.Data);
-
-            _metaDatas[asset.Id] = metaData;
-
-            string name = Path.GetFileNameWithoutExtension(asset.FilePath);
-            string? path = Path.GetDirectoryName(asset.FilePath);
-
-            if (string.IsNullOrEmpty(path))
-                throw new Exception("Relative path to meta directory is null or empty.");
-
-            string metaPath = $"{path}\\{name}.meta";
-
-            SaveMetaData(metaPath, metaData);
+            _assets[asset.Id] = asset;
 
             _assetsStatus[asset.Id] = AssetStatus.Ready;
         }
 
         public bool HasAsset(Guid id)
         {
-            foreach(var assetDatabase in _assetDatabases.Values)
-            {
-                if (assetDatabase.HasAsset(id))
-                    return true;
-            }
-
-            return false;
-        }
-
-        public bool HasAsset<T>() where T : struct, IAsset
-        {
-            return _assetDatabases.ContainsKey(typeof(T));
-        }
-
-        public bool HasAsset<T>(Guid id) where T : struct, IAsset
-        {
-            return _assetDatabases.TryGetValue(typeof(T), out var assetDatabase) ? assetDatabase.HasAsset(id) : false;
+            return _assets.ContainsKey(id);
         }
 
         public void LoadAllMetaData()

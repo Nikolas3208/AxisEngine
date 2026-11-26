@@ -1,32 +1,17 @@
-﻿namespace AxisEngine.Core.Graphics
+﻿using AxisEngine.Core.Graphics.Abstractions;
+using AxisEngine.Core.Graphics.Abstractions.Renderer;
+
+namespace AxisEngine.Core.Graphics
 {
-    public struct GraphicsContext
+    public class GraphicsContext
     {
-        public API Api { get; }
+        public IWindow Window { get; }
+        public IRenderer Renderer { get; }
 
-        public string Title { get; }
-
-        public int Width { get; }
-        public int Height { get; }
-
-        public GraphicsContext()
+        public GraphicsContext(IWindow window, IRenderer renderer)
         {
-            Api = API.OpenGL;
-
-            Title = "AxisEngine";
-
-            Width = 800;
-            Height = 600;
-        }
-
-        public GraphicsContext(API api, string title, int width, int height)
-        {
-            Api = api;
-
-            Title = title;
-
-            Width = width;
-            Height = height;
+            Window = window;
+            Renderer = renderer;
         }
     }
 }

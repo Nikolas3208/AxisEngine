@@ -7,6 +7,7 @@ namespace AxisEngine.Core.Assets
         public Guid Id { get; set; }
         public string Name { get; set; }
         public string FilePath { get; set; }
+        public string Extension { get; set; }
 
         public IAssetData AssetData { get; set; }
 
@@ -15,6 +16,7 @@ namespace AxisEngine.Core.Assets
             Id = Guid.Empty;
             Name = string.Empty;
             FilePath = string.Empty;
+            Extension = string.Empty;
             AssetData = default(NoneAssetData);
         }
 
@@ -23,6 +25,7 @@ namespace AxisEngine.Core.Assets
             Id = Guid.NewGuid();
             Name = name;
             FilePath = filePath;
+            Extension = Path.GetExtension(filePath);
             AssetData = default(NoneAssetData);
         }
 
@@ -31,6 +34,7 @@ namespace AxisEngine.Core.Assets
             Id = id;
             Name = name;
             FilePath = filePath;
+            Extension = Path.GetExtension(filePath);
             AssetData = default(NoneAssetData);
         }
 
@@ -39,6 +43,7 @@ namespace AxisEngine.Core.Assets
             Id = id;
             Name = name;
             FilePath = filePath;
+            Extension = Path.GetExtension(filePath);
             AssetData = data;
         }
 
@@ -47,6 +52,7 @@ namespace AxisEngine.Core.Assets
             Id = Guid.Empty;
             Name = string.Empty;
             FilePath = string.Empty;
+            Extension = string.Empty;
             AssetData = default(NoneAssetData);
         }
     }

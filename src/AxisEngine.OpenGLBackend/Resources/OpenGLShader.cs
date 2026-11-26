@@ -2,13 +2,15 @@
 using AxisEngine.Mathematics;
 using OpenTK.Graphics.OpenGL4;
 
-namespace AxisEngine.OpenGLBackend
+namespace AxisEngine.OpenGLBackend.Resources
 {
     public class OpenGLShader : IShader
     {
         private readonly Dictionary<string, int> _uniformLocations;
 
+        public Guid Id { get; set; }
         public int Handle { get; }
+
 
         public OpenGLShader(int handle)
         {
@@ -88,7 +90,7 @@ namespace AxisEngine.OpenGLBackend
 
         public void Dispose()
         {
-            if(Handle != 0)
+            if (Handle != 0)
             {
                 GL.UseProgram(0);
                 GL.DeleteProgram(Handle);
