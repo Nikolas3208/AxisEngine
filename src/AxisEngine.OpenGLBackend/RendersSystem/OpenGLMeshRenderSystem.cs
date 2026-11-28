@@ -1,6 +1,6 @@
-﻿using AxisEngine.Core.Graphics.Abstractions;
-using AxisEngine.Core.Graphics.Abstractions.Renderer;
+﻿using AxisEngine.Core.Graphics.Abstractions.Renderer;
 using AxisEngine.Core.Graphics.Commands;
+using AxisEngine.Core.Graphics.Enums;
 using AxisEngine.Core.Resources;
 using AxisEngine.OpenGLBackend.Resources;
 using OpenTK.Graphics.OpenGL4;
@@ -22,14 +22,17 @@ namespace AxisEngine.OpenGLBackend.RendersSystem
 
                 if(!resourceManager.TryGet<OpenGLMesh>(command.MeshId, out var mesh))
                 {
-
+                    throw new Exception($"Mesh with id {command.MeshId} not found.");
                 }
                 if(!resourceManager.TryGet<OpenGLMaterial>(command.MaterailId, out var material))
                 {
-
+                    throw new Exception($"Material with id {command.MaterailId} not found.");
                 }
 
-                GL.DrawElements(PrimitiveType.Triangles, 0, DrawElementsType.UnsignedInt, mesh.IndexCount);
+                material.Use(RenderPass.Forward);
+                mesh.Bind();
+
+                GL.DrawElements(PrimitiveType.Triangles, mesh.IndicesCount, DrawElementsType.UnsignedInt, 0);
             }
         }
 

@@ -1,4 +1,6 @@
-﻿namespace AxisEngine.Core.Graphics.Abstractions.Buffers
+﻿using AxisEngine.Core.Resources;
+
+namespace AxisEngine.Core.Graphics.Abstractions.Buffers
 {
     public interface IBuffer : IDisposable
     {

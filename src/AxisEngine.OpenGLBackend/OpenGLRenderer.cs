@@ -1,6 +1,7 @@
 ﻿using AxisEngine.Core.Graphics.Abstractions;
 using AxisEngine.Core.Graphics.Abstractions.Renderer;
 using AxisEngine.Core.Resources;
+using OpenTK.Graphics.OpenGL4;
 using System.Resources;
 
 namespace AxisEngine.OpenGLBackend
@@ -12,9 +13,9 @@ namespace AxisEngine.OpenGLBackend
         private readonly Dictionary<Type, List<IDrawCommand>> _drawCommands;
         private readonly List<IRenderSystem> _renderSystems;
 
-        public OpenGLRenderer(IResourceManager gpuResourceManager)
+        public OpenGLRenderer(IResourceManager resourceManager)
         {
-            _resourceManager = gpuResourceManager;
+            _resourceManager = resourceManager;
 
             _drawCommands = new Dictionary<Type, List<IDrawCommand>>();
             _renderSystems = new List<IRenderSystem>();
@@ -52,6 +53,8 @@ namespace AxisEngine.OpenGLBackend
 
         public void Render()
         {
+            GL.Viewport(0, 0, 800, 600);
+
             try
             {
                 foreach (var renderSystem in _renderSystems)

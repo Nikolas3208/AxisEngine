@@ -3,7 +3,7 @@ using OpenTK.Graphics.OpenGL4;
 
 namespace AxisEngine.OpenGLBackend
 {
-    internal class OpenGLIndexBuffer : IIndexBuffer
+    public class OpenGLIndexBuffer : IIndexBuffer
     {
         public int Handle { get; }
 
@@ -16,6 +16,8 @@ namespace AxisEngine.OpenGLBackend
             GL.BindBuffer(BufferTarget.ElementArrayBuffer, Handle);
             GL.BufferData(BufferTarget.ElementArrayBuffer, sizeof(uint) * indices.Length, indices, BufferUsageHint.StaticDraw);
             GL.BindBuffer(BufferTarget.ElementArrayBuffer, 0);
+
+            Count = indices.Length;
         }
 
         public void Bind()

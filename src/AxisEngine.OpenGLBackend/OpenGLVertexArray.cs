@@ -30,7 +30,6 @@ namespace AxisEngine.OpenGLBackend
             _vertexBufferLayouts.Add(bufferLayout);
 
             GL.BindVertexArray(Handle);
-            bufferLayout.VertexBuffer.Bind();
             _indexBuffer?.Bind();
 
             foreach(var elements in bufferLayout.Elements)
@@ -41,7 +40,6 @@ namespace AxisEngine.OpenGLBackend
 
             GL.BindVertexArray(0);
 
-            Count += bufferLayout.VertexBuffer.Count;
         }
 
         public void Bind()

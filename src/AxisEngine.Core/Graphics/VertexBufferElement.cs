@@ -1,4 +1,6 @@
-﻿namespace AxisEngine.Core.Graphics
+﻿using AxisEngine.Core.Graphics.Enums;
+
+namespace AxisEngine.Core.Graphics
 {
     public struct VertexBufferElement
     {

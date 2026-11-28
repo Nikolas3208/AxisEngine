@@ -1,7 +1,7 @@
 ﻿using AxisEngine.Core.Common;
 using AxisEngine.Core.Graphics.Abstractions.Buffers;
+using AxisEngine.Mathematics;
 using OpenTK.Graphics.OpenGL4;
-
 namespace AxisEngine.OpenGLBackend
 {
     public class OpenGLVertexBuffer : IVertexBuffer
@@ -9,6 +9,36 @@ namespace AxisEngine.OpenGLBackend
         public int Handle { get; }
 
         public int Count { get; }
+
+        public OpenGLVertexBuffer(float[] vertices)
+        {
+            Handle = GL.GenBuffer();
+            GL.BindBuffer(BufferTarget.ArrayBuffer, Handle);
+            GL.BufferData(BufferTarget.ArrayBuffer, sizeof(float) * vertices.Length, vertices, BufferUsageHint.StaticDraw);
+            GL.BindBuffer(BufferTarget.ArrayBuffer, 0);
+
+            Count = vertices.Length;
+        }
+
+        public OpenGLVertexBuffer(Vector2[] vertices)
+        {
+            Handle = GL.GenBuffer();
+            GL.BindBuffer(BufferTarget.ArrayBuffer, Handle);
+            GL.BufferData(BufferTarget.ArrayBuffer, Vector2.SizeInByte * vertices.Length, vertices, BufferUsageHint.StaticDraw);
+            GL.BindBuffer(BufferTarget.ArrayBuffer, 0);
+
+            Count = vertices.Length;
+        }
+
+        public OpenGLVertexBuffer(Vector3[] vertices)
+        {
+            Handle = GL.GenBuffer();
+            GL.BindBuffer(BufferTarget.ArrayBuffer, Handle);
+            GL.BufferData(BufferTarget.ArrayBuffer, Vector3.SizeInByte * vertices.Length, vertices, BufferUsageHint.StaticDraw);
+            GL.BindBuffer(BufferTarget.ArrayBuffer, 0);
+
+            Count = vertices.Length;
+        }
 
         public OpenGLVertexBuffer(Vertex[] vertices)
         {

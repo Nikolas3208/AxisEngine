@@ -1,9 +1,14 @@
-﻿using AxisEngine.Core.Resources;
+﻿using AxisEngine.Core.Graphics.Abstractions.Buffers;
+using AxisEngine.Core.Resources;
 
 namespace AxisEngine.Core.Graphics.Abstractions.Resources
 {
-    public interface IGpuMesh : IResource
+    public interface IGpuMesh : IBuffer, IResource
     {
-        public uint IndexCount { get; }
+        public int VerticesCount { get; }
+        public int IndicesCount { get; }
+
+        public void AddVertexBuffer(IVertexBuffer buffer, VertexBufferLayout vertexBufferLayout);
+        public void SetIndexBuffer(IIndexBuffer buffer);
     }
 }

@@ -3,6 +3,7 @@ using AxisEngine.Core.Assets.Abstractions;
 using AxisEngine.Core.Graphics;
 using AxisEngine.Core.Graphics.Abstractions;
 using AxisEngine.Core.Graphics.Abstractions.Renderer;
+using AxisEngine.Core.Resources;
 using AxisEngine.OpenGLBackend.RendersSystem;
 
 namespace AxisEngine.OpenGLBackend
@@ -14,10 +15,9 @@ namespace AxisEngine.OpenGLBackend
             renderer.RegisterRenderSystem(new OpenGLMeshRenderSystem());
         }
 
-        public GraphicsContext Create(ApplicationOptions options)
+        public GraphicsContext Create(ApplicationOptions options, IResourceManager resourceManager)
         {
             IWindow window = new OpenGLWindow(options.WindowOptions);
-            IGpuResourceManager resourceManager = new GpuResourceManager(new Dictionary<Type, IGpuResource>(), new Dictionary<Type, IGpuResource>());
             IRenderer renderer = new OpenGLRenderer(resourceManager);
 
             SetAllRenderSystem(renderer);
