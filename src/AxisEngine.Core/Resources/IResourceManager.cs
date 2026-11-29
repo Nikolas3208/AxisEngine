@@ -1,9 +1,18 @@
 ﻿namespace AxisEngine.Core.Resources
 {
-    public interface IResourceManager
+    public interface IResourceManager : IDisposable
     {
-        public bool TryGet<T>(Guid id, out T? resource) where T : IResource;
+        void SetResourceLoadingQueue(IResourceLoadingQueue resourceLoadingQueue);
 
-        public void RegisterResource<T>(Guid id, T resource) where T : IResource;
+        IResource? Get(Guid id);
+        bool TryGet<T>(Guid id, out T? resource) where T : class, IResource;
+
+        void RegisterResource(Guid id, IResource resource);
+        void RegisterResource<T>(Guid id, T resource) where T : IResource;
+
+        // Фабрика вызывается лениво, при первом использовании
+        void SetPlaceholder<T>(PlaceholderKind kind, Func<T> factory) where T : class, IResource;
+        // Один и тот же плейсхолдер для Loading и Error
+        void SetPlaceholder<T>(Func<T> factory) where T : class, IResource;
     }
 }

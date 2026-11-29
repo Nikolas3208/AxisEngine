@@ -14,6 +14,9 @@ namespace AxisEngine.Core.Graphics.Assets
         public bool Repeat { get; set; }
         public bool Smooth { get; set; }
 
+        [JsonPropertyName("dependence")]
+        public Guid[] Dependences => Array.Empty<Guid>();
+
         public Texture2DAssetData()
         {
             Data = Array.Empty<byte>();

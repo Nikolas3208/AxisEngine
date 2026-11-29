@@ -1,4 +1,5 @@
 ﻿using AxisEngine.Core.Graphics.Abstractions.Resources;
+using OpenTK.Graphics.OpenGL4;
 
 namespace AxisEngine.OpenGLBackend.Resources
 {
@@ -6,14 +7,26 @@ namespace AxisEngine.OpenGLBackend.Resources
     {
         public Guid Id { get; set; }
 
-        public void Use(uint unit)
+        public int Handle { get; }
+
+        public OpenGLTexture2D()
         {
-            throw new NotImplementedException();
+            
+        }
+
+        public void Use(int unit)
+        {
+            GL.ActiveTexture(TextureUnit.Texture0 + unit);
+            GL.BindTexture(TextureTarget.Texture2D, Handle);
         }
 
         public void Dispose()
         {
-            throw new NotImplementedException();
+            if(Handle != 0)
+            {
+                GL.BindTexture(TextureTarget.Texture2D, 0);
+                GL.DeleteTexture(Handle);
+            }
         }
     }
 }

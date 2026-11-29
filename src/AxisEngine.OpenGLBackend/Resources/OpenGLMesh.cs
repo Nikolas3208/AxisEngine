@@ -1,6 +1,9 @@
-﻿using AxisEngine.Core.Graphics;
+﻿using AxisEngine.Core.Common;
+using AxisEngine.Core.Graphics;
 using AxisEngine.Core.Graphics.Abstractions.Buffers;
 using AxisEngine.Core.Graphics.Abstractions.Resources;
+using AxisEngine.Core.Resources.Placeholders;
+using AxisEngine.Mathematics;
 using OpenTK.Graphics.OpenGL4;
 
 namespace AxisEngine.OpenGLBackend.Resources
@@ -72,8 +75,10 @@ namespace AxisEngine.OpenGLBackend.Resources
             if (buffer is not OpenGLIndexBuffer indexBuffer)
                 throw new Exception($"Buffer {buffer.Handle} is not OpenGLIndexBuffer.");
 
-
             _indexBuffer = indexBuffer;
+
+            Bind();               // VAO должен быть привязан
+            _indexBuffer.Bind();  // EBO запоминается в состоянии VAO
         }
 
         public void Bind()

@@ -12,8 +12,9 @@ namespace AxisEngine.OpenGLBackend.Resources
         public int Handle { get; }
 
 
-        public OpenGLShader(int handle)
+        public OpenGLShader(Guid id, int handle)
         {
+            Id = id;
             Handle = handle;
 
             _uniformLocations = GetUniformLocations();

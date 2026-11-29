@@ -1,6 +1,6 @@
 ﻿namespace AxisEngine.Core.Assets.Abstractions
 {
-    public interface IAssetManager
+    public interface IAssetManager : IDisposable
     {
         void SetLoadingQueue(IAssetLoadingQueue assetLoadingQueue);
 

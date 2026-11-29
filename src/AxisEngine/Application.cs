@@ -15,15 +15,22 @@ namespace AxisEngine
         protected readonly IWindow window;
         protected readonly IRenderer renderer;
         protected IAssetManager assetManager;
-        protected IResourceManager resourceManager;
         protected IAssetLoadingQueue assetLoadingQueue;
+        protected IResourceManager resourceManager;
+        protected IResourceLoadingQueue resourceLoadingQueue;
 
         public Application(ApplicationOptions options)
         {
             applicationOptions = options;
 
             assetManager = new AssetManager("Assets");
+            assetLoadingQueue = new AssetLoadingQueue(assetManager);
+            assetManager.SetLoadingQueue(assetLoadingQueue);
+
             resourceManager = new ResourceManager(assetManager);
+            resourceLoadingQueue = new ResourceLoadingQueue(resourceManager, assetManager);
+
+            resourceManager.SetResourceLoadingQueue(resourceLoadingQueue);
 
             var registry = new GraphicsBackendRegistry();
             var factory = registry.Resolve(options.Api);
@@ -38,6 +45,9 @@ namespace AxisEngine
         public virtual void Dispose()
         {
             window.Dispose();
+            renderer.Dispose();
+            assetManager.Dispose();
+            resourceManager.Dispose();
         }
     }
 }

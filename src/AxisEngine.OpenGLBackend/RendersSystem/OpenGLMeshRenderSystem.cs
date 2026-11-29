@@ -22,11 +22,11 @@ namespace AxisEngine.OpenGLBackend.RendersSystem
 
                 if(!resourceManager.TryGet<OpenGLMesh>(command.MeshId, out var mesh))
                 {
-                    throw new Exception($"Mesh with id {command.MeshId} not found.");
+                    continue;
                 }
                 if(!resourceManager.TryGet<OpenGLMaterial>(command.MaterailId, out var material))
                 {
-                    throw new Exception($"Material with id {command.MaterailId} not found.");
+                    continue;
                 }
 
                 material.Use(RenderPass.Forward);

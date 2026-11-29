@@ -6,6 +6,6 @@ namespace AxisEngine.Core.Resources
     {
         public Type SupportedType { get; }
 
-        public IResource Create(IAsset asset);
+        public IResource Create(IAsset asset, IResourceManager resourceManager);
     }
 }

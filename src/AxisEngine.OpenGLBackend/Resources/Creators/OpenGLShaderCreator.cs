@@ -7,12 +7,12 @@ namespace AxisEngine.OpenGLBackend.Resources.Creators
 {
     public class OpenGLShaderCreator : IResourceCreator
     {
-        public Type SupportedType => typeof(OpenGLShader);
+        public Type SupportedType => typeof(ShaderAsset);
 
-        public IResource Create(IAsset asset)
+        public IResource Create(IAsset asset, IResourceManager resourceManager)
         {
             if (asset is not ShaderAsset shaderAsset)
-                throw new Exception("Filed to create Shader. Asset is not ShaderAsset.");
+                throw new Exception($"Filed to create Shader. Asset is not {nameof(ShaderAsset)}.");
 
             var shaderData = shaderAsset.ShaderData;
 
@@ -49,7 +49,7 @@ namespace AxisEngine.OpenGLBackend.Resources.Creators
             GL.DeleteShader(shaderVert);
             //GL.DeleteShader(shaderGeom);
 
-            return new OpenGLShader(handle);
+            return new OpenGLShader(asset.Id, handle);
         }
 
         private void LinkProgram(int handle)

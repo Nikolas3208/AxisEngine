@@ -14,6 +14,9 @@ namespace AxisEngine.Core.Graphics.Assets
         [JsonIgnore]
         public string? GeomSource { get; private set; }
 
+        [JsonPropertyName("dependence")]
+        public Guid[] Dependences => Array.Empty<Guid>();
+
         public ShaderAssetData()
         {
             VertSource = string.Empty;

@@ -60,6 +60,16 @@ namespace AxisEngine.Assets
             if (!_metaDatas.TryGetValue(id, out var metaData))
                 return AssetStatus.Failed;
 
+
+            if (metaData.AssetData.Dependences is not null && metaData.AssetData.Dependences.Length != 0)
+            {
+                foreach (var dependence in metaData.AssetData.Dependences)
+                {
+                    _assetsStatus[dependence] = AssetStatus.Loading;
+                    _assetLoadingQueue.AddToQueue(GetMetaData(dependence));
+                }
+            }
+
             _assetsStatus[id] = AssetStatus.Loading;
             _assetLoadingQueue.AddToQueue(metaData);
 
@@ -68,7 +78,14 @@ namespace AxisEngine.Assets
 
         public AssetStatus TryGet<T>(Guid id, out T? asset) where T : IAsset
         {
-            return TryGet(id, out asset);
+            asset = default(T);
+
+            AssetStatus status = TryGet(id, out IAsset? iAsset);
+
+            if (status == AssetStatus.Ready)
+                asset = (T)iAsset;
+
+            return status;
         }
 
         public T? GetAsset<T>(Guid id) where T : IAsset
@@ -89,6 +106,11 @@ namespace AxisEngine.Assets
             _assets[asset.Id] = asset;
 
             _assetsStatus[asset.Id] = AssetStatus.Ready;
+
+            string? path = Path.GetDirectoryName(asset.FilePath);
+            string metaPath = $"{path}\\{asset.Name}.meta";
+
+            SaveMetaData(metaPath, new MetaData(asset.Id, asset.Name, asset.FilePath, asset.Data));
         }
 
         public bool HasAsset(Guid id)
@@ -142,6 +164,18 @@ namespace AxisEngine.Assets
         public MetaData GetMetaData(Guid id)
         {
             return _metaDatas.TryGetValue(id, out var metaData) ? metaData : throw new KeyNotFoundException($"MetaData with id {id} not found.");
+        }
+
+        public void Dispose()
+        {
+            foreach(var asset in _assets)
+            {
+                asset.Value.Dispose();
+            }
+
+            _assets.Clear();
+            _assetsStatus.Clear();
+            _metaDatas.Clear();
         }
     }
 }
