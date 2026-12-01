@@ -18,7 +18,7 @@ namespace AxisEngine.Core.Resources
         }
 
         public void SetResourceLoadingQueue(IResourceLoadingQueue queue) => _resourceLoadingQueue = queue;
-
+        public IResourceLoadingQueue GetResourceLoadingQueue() => _resourceLoadingQueue;
         public void SetPlaceholder<T>(PlaceholderKind kind, Func<T> factory) where T : class, IResource
             => _placeholders.Set(kind, factory);
 

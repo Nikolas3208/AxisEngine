@@ -6,12 +6,14 @@ namespace AxisEngine.OpenGLBackend.Resources
     public class OpenGLMaterial : IMaterial
     {
         private Dictionary<RenderPass, IShader> _shaders;
+        private Dictionary<string, ITexture2D> _textures;
 
         public Guid Id { get; set; }
 
         public OpenGLMaterial()
         {
             _shaders = new Dictionary<RenderPass, IShader>();
+            _textures = new Dictionary<string, ITexture2D>();
 
             Id = Guid.NewGuid();
         }
@@ -19,7 +21,8 @@ namespace AxisEngine.OpenGLBackend.Resources
         public OpenGLMaterial(Guid id)
         {
             _shaders = new Dictionary<RenderPass, IShader>();
-
+            _textures = new Dictionary<string, ITexture2D>();
+            
             Id = id;
         }
 
@@ -28,10 +31,24 @@ namespace AxisEngine.OpenGLBackend.Resources
             _shaders[renderPass] = shader;
         }
 
+        public void SetTexture(string name, ITexture2D texture2D)
+        {
+            _textures[name] = texture2D;
+        }
+
         public void Use(RenderPass renderPass)
         {
             if(_shaders.TryGetValue(renderPass, out var shader))
             {
+                int unit = 0;
+                foreach (var texture in _textures)
+                {
+                    shader.SetInt($"u_Material.{texture.Key.ToLower()}", unit);
+                    texture.Value.Use(unit);
+
+                    unit++;
+                }
+                
                 shader.Use();
             }
         }

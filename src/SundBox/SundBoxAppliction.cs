@@ -25,13 +25,12 @@ namespace SundBox
 
         private void Window_OnLoad()
         {
+            var str = _meshId.ToString();
             assetLoadingQueue.RegisterAssetImporter(new ShaderImporter());
+            assetLoadingQueue.RegisterAssetImporter(new Texture2DImporter());
             assetLoadingQueue.RegisterAssetImporter(new MaterialImporter());
 
             assetManager.LoadAllMetaData();
-
-            resourceLoadingQueue.RegisterResourceCreator(new OpenGLMaterialCreator());
-            resourceLoadingQueue.RegisterResourceCreator(new OpenGLShaderCreator());
         }
 
         private void Window_OnUpdate()

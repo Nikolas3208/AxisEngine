@@ -140,10 +140,11 @@ namespace AxisEngine.Assets
                 if (string.IsNullOrEmpty(path))
                     throw new Exception("Relative path to meta directory is null or empty.");
 
-                string metaPath = $"{path}\\{name}.meta";
-
+                string metaPath = $"{path}/{name}.meta";
+                
                 if (File.Exists(metaPath))
                 {
+                    string fullPath = Path.GetFullPath(metaPath);
                     var jsonMeta = File.ReadAllText(metaPath);
 
                     var metaData = JsonSerializer.Deserialize<MetaData>(jsonMeta, _metaDataSerializeOptions);

@@ -3,6 +3,7 @@
     public interface IResourceManager : IDisposable
     {
         void SetResourceLoadingQueue(IResourceLoadingQueue resourceLoadingQueue);
+        IResourceLoadingQueue GetResourceLoadingQueue();
 
         IResource? Get(Guid id);
         bool TryGet<T>(Guid id, out T? resource) where T : class, IResource;

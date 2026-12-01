@@ -4,11 +4,14 @@ using AxisEngine.Core.Common;
 using AxisEngine.Core.Graphics;
 using AxisEngine.Core.Graphics.Abstractions;
 using AxisEngine.Core.Graphics.Abstractions.Renderer;
+using AxisEngine.Core.Graphics.Enums;
 using AxisEngine.Core.Resources;
 using AxisEngine.Core.Resources.Placeholders;
 using AxisEngine.Mathematics;
 using AxisEngine.OpenGLBackend.RendersSystem;
 using AxisEngine.OpenGLBackend.Resources;
+using AxisEngine.OpenGLBackend.Resources.Creators;
+using OpenTK.Graphics.OpenGL4;
 
 namespace AxisEngine.OpenGLBackend
 {
@@ -42,9 +45,71 @@ namespace AxisEngine.OpenGLBackend
             return mesh;
         }
 
+        private static OpenGLTexture2D CreateTexture2DPlaceholder()
+        {
+            var bytes = PlaceholderImages.Loading();
+
+            return OpenGLTexture2D.Create(Guid.NewGuid(), bytes, 64, 64, true, false);
+        }
+        
+        private static int CompileStage(ShaderType type, string source)
+        {
+            int shader = GL.CreateShader(type);
+            GL.ShaderSource(shader, source);
+            GL.CompileShader(shader);
+
+            GL.GetShader(shader, ShaderParameter.CompileStatus, out int ok);
+            if (ok == 0)
+                throw new InvalidOperationException($"Placeholder {type} compile error: {GL.GetShaderInfoLog(shader)}");
+
+            return shader;
+        }
+
+        private static OpenGLShader CreateShaderPlaceholder()
+        {
+            int vs = CompileStage(ShaderType.VertexShader, PlaceholderShaderSources.Vertex);
+            int fs = CompileStage(ShaderType.FragmentShader, PlaceholderShaderSources.Fragment);
+
+            int program = GL.CreateProgram();
+            GL.AttachShader(program, vs);
+            GL.AttachShader(program, fs);
+            GL.LinkProgram(program);
+
+            GL.GetProgram(program, GetProgramParameterName.LinkStatus, out int linked);
+            if (linked == 0)
+                throw new InvalidOperationException($"Placeholder shader link error: {GL.GetProgramInfoLog(program)}");
+
+            GL.DetachShader(program, vs);
+            GL.DetachShader(program, fs);
+            GL.DeleteShader(vs);
+            GL.DeleteShader(fs);
+
+            return new OpenGLShader(Guid.NewGuid(), program); // подгони под свой класс: принять готовый handle
+        }
+
+        private static OpenGLMaterial CreateMaterialPlaceholder()
+        {
+            var material = new OpenGLMaterial();
+            
+            material.SetShader(RenderPass.Forward, CreateShaderPlaceholder());
+            material.SetTexture("diffuse", CreateTexture2DPlaceholder());
+
+            return material;
+        }
+        
         private void RegisterDefaultPlaceholders(IResourceManager resourceManager)
         {
             resourceManager.SetPlaceholder(() => CreateQuadPlaceholder());
+            resourceManager.SetPlaceholder(() => CreateTexture2DPlaceholder());
+            resourceManager.SetPlaceholder(() => CreateShaderPlaceholder());
+            resourceManager.SetPlaceholder(() => CreateMaterialPlaceholder());
+        }
+
+        private void RegisterResourceCreators(IResourceLoadingQueue resourceLoadingQueue)
+        {
+            resourceLoadingQueue.RegisterResourceCreator(new OpenGLMaterialCreator());
+            resourceLoadingQueue.RegisterResourceCreator(new OpenGLShaderCreator());
+            resourceLoadingQueue.RegisterResourceCreator(new OpenGLTexture2DCreator());
         }
 
         public GraphicsContext Create(ApplicationOptions options, IResourceManager resourceManager)
@@ -53,7 +118,8 @@ namespace AxisEngine.OpenGLBackend
             IRenderer renderer = new OpenGLRenderer(resourceManager);
 
             SetAllRenderSystem(renderer);
-            RegisterDefaultPlaceholders(resourceManager); // раньше метод нигде не вызывался
+            RegisterDefaultPlaceholders(resourceManager);
+            RegisterResourceCreators(resourceManager.GetResourceLoadingQueue());
 
             return new GraphicsContext(window, renderer);
         }
