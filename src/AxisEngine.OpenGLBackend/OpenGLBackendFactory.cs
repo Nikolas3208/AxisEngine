@@ -20,6 +20,7 @@ namespace AxisEngine.OpenGLBackend
         private void SetAllRenderSystem(IRenderer renderer)
         {
             renderer.RegisterRenderSystem(new OpenGLMeshRenderSystem());
+            renderer.RegisterRenderSystem(new OpenGLCameraSystem());
         }
 
         private static OpenGLMesh CreateQuadPlaceholder()

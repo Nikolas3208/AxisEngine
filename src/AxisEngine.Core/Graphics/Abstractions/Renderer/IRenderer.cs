@@ -6,5 +6,7 @@
         void Add(IDrawCommand drawbleCmd);
 
         void Render();
+
+        void Resize(int width, int height);
     }
 }

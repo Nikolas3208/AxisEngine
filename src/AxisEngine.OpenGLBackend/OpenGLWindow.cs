@@ -12,7 +12,7 @@ namespace AxisEngine.OpenGLBackend
         private readonly GameWindow _window;
 
         public event Action? OnLoad;
-        public event Action? OnUpdate;
+        public event Action<float>? OnUpdate;
         public event Action? OnRender;
         public event Action<EventArgsResize>? OnResize;
         public event Action? OnClose;
@@ -28,9 +28,9 @@ namespace AxisEngine.OpenGLBackend
             _window = new GameWindow(GameWindowSettings.Default, nativeWindowSettings);
 
             _window.Load += () => { OnLoad?.Invoke(); };
-            _window.UpdateFrame += (_) => { OnUpdate?.Invoke(); };
+            _window.UpdateFrame += (e) => { OnUpdate?.Invoke((float)e.Time); };
             _window.RenderFrame += (_) => { OnRender?.Invoke(); };
-            _window.Resize += (e) => { OnResize?.Invoke(new EventArgsResize(new Vector2i(e.Width, e.Height))); };
+            _window.Resize += (e) => { OnResize?.Invoke(new EventArgsResize(e.Width, e.Height)); };
             _window.Closing += (_) => { OnClose?.Invoke(); };
 
         }

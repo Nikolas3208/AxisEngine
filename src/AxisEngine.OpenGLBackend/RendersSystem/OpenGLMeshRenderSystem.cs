@@ -1,4 +1,5 @@
 ﻿using AxisEngine.Core.Graphics.Abstractions.Renderer;
+using AxisEngine.Core.Graphics.Abstractions.Resources;
 using AxisEngine.Core.Graphics.Commands;
 using AxisEngine.Core.Graphics.Enums;
 using AxisEngine.Core.Resources;
@@ -17,17 +18,21 @@ namespace AxisEngine.OpenGLBackend.RendersSystem
         {
             foreach(var drawCmd in drawCommands)
             {
-                if (drawCmd is not MeshRenderCommand command)
+                if (drawCmd is not MeshRenderCommand meshCmd)
                     continue;
 
-                if(!resourceManager.TryGet<OpenGLMesh>(command.MeshId, out var mesh))
+                if(!resourceManager.TryGet<OpenGLMesh>(meshCmd.MeshId, out var mesh))
                 {
                     continue;
                 }
-                if(!resourceManager.TryGet<OpenGLMaterial>(command.MaterailId, out var material))
+                if(!resourceManager.TryGet<OpenGLMaterial>(meshCmd.MaterailId, out var material))
                 {
                     continue;
                 }
+
+                IShader shader = material.GetShader(RenderPass.Forward);
+
+                shader.SetMatrix4("u_Model", meshCmd.Model);
 
                 material.Use(RenderPass.Forward);
                 mesh.Bind();

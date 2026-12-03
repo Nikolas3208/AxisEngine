@@ -70,6 +70,11 @@ namespace AxisEngine.OpenGLBackend
             _drawCommands.Clear();
         }
 
+        public void Resize(int width, int height)
+        {
+
+        }
+
         public void Dispose()
         {
             _drawCommands.Clear();

@@ -6,7 +6,7 @@ namespace AxisEngine.Core.Graphics.Abstractions
     public interface IWindow : IDisposable
     {
         event Action? OnLoad;
-        event Action? OnUpdate;
+        event Action<float>? OnUpdate;
         event Action? OnRender;
         event Action<EventArgsResize>? OnResize;
         event Action? OnClose;

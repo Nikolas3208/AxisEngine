@@ -84,6 +84,12 @@ namespace AxisEngine.OpenGLBackend.Resources
                 GL.Uniform4(location, value.X, value.Y, value.Z, value.W);
         }
 
+        public void SetMatrix4(string name, Matrix4 value)
+        {
+            if (TryGetUniform(name, out int location))
+                GL.UniformMatrix4(location, 1, false, value.GetData());
+        }
+
         public void Use()
         {
             GL.UseProgram(Handle);

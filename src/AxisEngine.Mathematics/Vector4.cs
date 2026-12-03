@@ -1,4 +1,6 @@
-﻿namespace AxisEngine.Mathematics
+﻿using System.Diagnostics.CodeAnalysis;
+
+namespace AxisEngine.Mathematics
 {
     public struct Vector4
     {
@@ -47,6 +49,50 @@
             Y = y;
             Z = z;
             W = w;
+        }
+
+
+        public override bool Equals([NotNullWhen(true)] object? obj)
+        {
+            if (obj is Vector4 vector)
+            {
+                return X == vector.X && Y == vector.Y && Z == vector.Z && W == vector.W;
+            }
+
+            return false;
+        }
+
+        public override string ToString() => $"({X}, {Y}, {Z}, {W})";
+
+        public static float Length(Vector4 vector)
+            => MathF.Sqrt(vector.X * vector.X + vector.Y * vector.Y + vector.Z * vector.Z + vector.W * vector.W);
+
+        public static float QuadraticLength(Vector4 vector) =>
+            vector.X * vector.X + vector.Y * vector.Y + vector.Z * vector.Z + vector.W * vector.W;
+
+        public static Vector4 Normalize(Vector4 vector)
+        {
+            float length = Vector4.Length(vector);
+            float x = vector.X / length;
+            float y = vector.Y / length;
+            float z = vector.Z / length;
+            float w = vector.W / length;
+
+            return new Vector4(x, y, z, w);
+        }
+
+        public static float Dot(Vector4 left, Vector4 right)
+        {
+            return left.X * right.X + left.Y * right.Y + left.Z * right.Z + left.W * right.W;
+        }
+
+        public static Vector4 Cross(Vector4 left, Vector4 right)
+        {
+            return new Vector4(
+                left.Y * right.Z - right.Y * left.Z,
+                left.Z * right.X - right.Z * left.X,
+                left.X * right.Y - right.X * left.Y,
+                left.W * right.W);
         }
 
         public static Vector4 operator -(Vector4 vector)

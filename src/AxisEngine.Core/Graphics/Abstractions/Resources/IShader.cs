@@ -18,6 +18,7 @@ namespace AxisEngine.Core.Graphics.Abstractions.Resources
         void SetVector2(string name, Vector2 value);
         void SetVector3(string name, Vector3 value);
         void SetVector4(string name, Vector4 value);
+        void SetMatrix4(string name, Matrix4 value);
 
         void Use();
     }

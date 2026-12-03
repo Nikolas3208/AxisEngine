@@ -43,6 +43,38 @@
             Z = z;
         }
 
+        public override string ToString() => $"X: {X}, Y: {Y}, Z: {Z}";
+
+        public static float Length(Vector3 vector)
+            => MathF.Sqrt(vector.X * vector.X + vector.Y * vector.Y + vector.Z * vector.Z);
+
+        public static float QuadraticLength(Vector3 vector) =>
+            vector.X * vector.X + vector.Y * vector.Y + vector.Z * vector.Z;
+
+        public static Vector3 Normalize(Vector3 vector)
+        {
+            float length = Vector3.Length(vector);
+            float x = vector.X / length;
+            float y = vector.Y / length;
+            float z = vector.Z / length;
+
+            return new Vector3(x, y, z);
+        }
+
+        public static float Dot(Vector3 left, Vector3 right)
+        {
+            return left.X * right.X + left.Y * right.Y + left.Z * right.Z;
+        }
+
+        public static Vector3 Cross(Vector3 left, Vector3 right)
+        {
+            float x = left.Y * right.Z - left.Z * right.Y;
+            float y = left.Z * right.X - left.X * right.Z;
+            float z = left.X * right.Y - left.Y * right.X;
+
+            return new Vector3(x, y, z);
+        }
+
         public static Vector3 operator -(Vector3 vector)
             => new Vector3(-vector.X, -vector.Y, -vector.Z);
 

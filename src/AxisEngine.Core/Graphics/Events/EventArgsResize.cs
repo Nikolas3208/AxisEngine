@@ -1,14 +1,13 @@
-﻿using AxisEngine.Mathematics;
-
-namespace AxisEngine.Core.Graphics.Events
+﻿namespace AxisEngine.Core.Graphics.Events
 {
     public class EventArgsResize
     {
-        public Vector2i Size;
-
-        public EventArgsResize(Vector2i size)
+        public int Width { get; }
+        public int Height { get; }
+        public EventArgsResize(int width, int height)
         {
-            Size = size;
+            Width = width;
+            Height = height;
         }
     }
 }

@@ -31,6 +31,14 @@ namespace AxisEngine.OpenGLBackend.Resources
             _shaders[renderPass] = shader;
         }
 
+        public IShader GetShader(RenderPass renderPass)
+        {
+            if (_shaders.TryGetValue(renderPass, out var shader))
+                return shader;
+
+            throw new Exception($"Shader on Material {Id} for RenderPass : {renderPass}, is not found.");
+        }
+
         public void SetTexture(string name, ITexture2D texture2D)
         {
             _textures[name] = texture2D;
@@ -43,7 +51,7 @@ namespace AxisEngine.OpenGLBackend.Resources
                 int unit = 0;
                 foreach (var texture in _textures)
                 {
-                    shader.SetInt($"u_Material.{texture.Key.ToLower()}", unit);
+                    shader.SetInt($"u_Material.{texture.Key}", unit);
                     texture.Value.Use(unit);
 
                     unit++;
