@@ -1,15 +1,21 @@
 ﻿using AxisEngine;
 using AxisEngine.Assets.Importers;
 using AxisEngine.Core.Application;
+using AxisEngine.Core.ECS.Components;
+using AxisEngine.Core.ECS.Systems;
 using AxisEngine.Core.Graphics;
 using AxisEngine.Core.Graphics.Commands;
 using AxisEngine.Core.Graphics.Events;
+using AxisEngine.ECS;
 using AxisEngine.Mathematics;
 
 namespace SundBox
 {
     public class SundBoxAppliction : Application
     {
+        private IEntityStore _entityStore;
+        private List<ISystem> _systems;
+
         public SundBoxAppliction(ApplicationOptions options) : base(options)
         {
             window.OnLoad += Window_OnLoad;
@@ -17,11 +23,12 @@ namespace SundBox
             window.OnRender += Window_OnRender;
             window.OnResize += Window_OnResize;
             window.OnClose += Window_OnClose;
+
+            _entityStore = new EntityStore();
+            _systems = new List<ISystem>();
         }
 
-        private Guid _meshId = Guid.NewGuid();
         private Guid _materialId = Guid.Parse("b68dcf72-5f97-4ac8-b56a-0f3c771da6d6");
-        private Guid _shaderId = Guid.Parse("35a0dc9b-2dcc-46ef-96e6-02e9a7060bbb");
 
         private void Window_OnLoad()
         {
@@ -30,6 +37,16 @@ namespace SundBox
             assetLoadingQueue.RegisterAssetImporter(new MaterialImporter());
 
             assetManager.LoadAllMetaData();
+
+            _systems.Add(new MeshRenderSystem(renderer));
+
+            _entityStore.Create(out Entity entity);
+            _entityStore.AddComponent(entity, new Transform());
+            _entityStore.AddComponent(entity, new MeshRender()
+            {
+                Mesh = Guid.NewGuid(),
+                Material = _materialId
+            });
         }
 
         private void Window_OnUpdate(float dt)
@@ -50,7 +67,7 @@ namespace SundBox
 
             renderer.Add(new CameraCommand(projection, view, eye));
 
-            renderer.Add(new MeshRenderCommand(_meshId, _materialId, Matrix4.Identity));
+            _systems.ForEach(s => s.Update(_entityStore));
         }
 
         private void Window_OnRender()
