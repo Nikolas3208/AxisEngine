@@ -5,17 +5,20 @@ namespace AxisEngine.Core.Scenes
     public class Scene
     {
         private IEntityStore _entityStore;
-        private List<IUpdateSystem> _systems;
+        private List<IUpdateSystem> _updateSystems;
+        private List<IResizeSystem> _resizeSystems;
 
         public Scene()
         {
             _entityStore = new EntityStore();
-            _systems = new List<IUpdateSystem>();
+
+            _updateSystems = new List<IUpdateSystem>();
+            _resizeSystems = new List<IResizeSystem>();
         }
 
         public void Update(float dt)
         {
-            _systems.ForEach(s => s.Update(_entityStore));
+            _updateSystems.ForEach(s => s.Update(_entityStore));
         }
     }
 }

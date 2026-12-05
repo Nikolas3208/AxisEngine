@@ -29,13 +29,16 @@ namespace SundBox
             _resizeSystems = new List<IResizeSystem>();
         }
 
+        private Guid meshEntityId = Guid.NewGuid();
         private Guid _materialId = Guid.Parse("b68dcf72-5f97-4ac8-b56a-0f3c771da6d6");
+        private Guid _meshId = Guid.Parse("86023235-329a-42b8-a1e4-2d81eb9a7762");
 
         private void Window_OnLoad()
         {
             assetLoadingQueue.RegisterAssetImporter(new ShaderImporter());
             assetLoadingQueue.RegisterAssetImporter(new Texture2DImporter());
             assetLoadingQueue.RegisterAssetImporter(new MaterialImporter());
+            assetLoadingQueue.RegisterAssetImporter(new ObjImporter());
 
             assetManager.LoadAllMetaData();
 
@@ -51,17 +54,22 @@ namespace SundBox
             });
             _entityStore.AddComponent(cameraEntity, new CameraComponent(800f / 600f));
 
-            _entityStore.Create(out Entity meshEntity);
+            _entityStore.Create(meshEntityId, out Entity meshEntity);
             _entityStore.AddComponent(meshEntity, new Transform());
             _entityStore.AddComponent(meshEntity, new MeshRender()
             {
-                Mesh = Guid.NewGuid(),
+                Mesh = _meshId,
                 Material = _materialId
             });
         }
 
+        private float _angle = 1;
         private void Window_OnUpdate(float dt)
         {
+            _angle += dt * 10;
+
+            _entityStore.GetComponent<Transform>(meshEntityId).Rotation = new Vector3(0, _angle, 0);
+
             assetLoadingQueue.LoadAll();
             resourceLoadingQueue.LoadAll();
 

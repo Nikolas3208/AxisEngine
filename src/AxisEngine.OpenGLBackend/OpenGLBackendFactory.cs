@@ -111,6 +111,7 @@ namespace AxisEngine.OpenGLBackend
             resourceLoadingQueue.RegisterResourceCreator(new OpenGLMaterialCreator());
             resourceLoadingQueue.RegisterResourceCreator(new OpenGLShaderCreator());
             resourceLoadingQueue.RegisterResourceCreator(new OpenGLTexture2DCreator());
+            resourceLoadingQueue.RegisterResourceCreator(new OpenGLMeshCreator());
         }
 
         public GraphicsContext Create(ApplicationOptions options, IResourceManager resourceManager)

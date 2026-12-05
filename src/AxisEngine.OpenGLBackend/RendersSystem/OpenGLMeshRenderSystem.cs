@@ -30,6 +30,8 @@ namespace AxisEngine.OpenGLBackend.RendersSystem
                     continue;
                 }
 
+                GL.Enable(EnableCap.DepthTest);
+
                 IShader shader = material.GetShader(RenderPass.Forward);
 
                 shader.SetMatrix4("u_Model", meshCmd.Model);

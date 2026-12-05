@@ -149,7 +149,7 @@ namespace AxisEngine.Assets
 
                     var metaData = JsonSerializer.Deserialize<MetaData>(jsonMeta, _metaDataSerializeOptions);
 
-                    _metaDatas.Add(metaData.Id, metaData);
+                    _metaDatas.TryAdd(metaData.Id, metaData);
                 }
                 else
                 {

@@ -21,6 +21,15 @@ namespace AxisEngine.OpenGLBackend.Resources
 
         public int Handle { get; }
 
+        public OpenGLMesh()
+        {
+            _vertexBuffers = new List<IVertexBuffer>();
+
+            Handle = GL.GenVertexArray();
+
+            Id = Guid.NewGuid();
+        }
+
         public OpenGLMesh(Guid id)
         {
             Id = id;
@@ -29,15 +38,6 @@ namespace AxisEngine.OpenGLBackend.Resources
 
             Handle = GL.GenVertexArray();
 
-        }
-
-        public OpenGLMesh()
-        {
-            _vertexBuffers = new List<IVertexBuffer>();
-
-            Handle = GL.GenVertexArray();
-
-            Id = Guid.NewGuid();
         }
 
         public void AddVertexBuffer(IVertexBuffer buffer, VertexBufferLayout vertexBufferLayout)
@@ -58,13 +58,13 @@ namespace AxisEngine.OpenGLBackend.Resources
                 GL.EnableVertexAttribArray(element.Index);
             }
 
-            //_indexBuffer?.Unbind();
-            //vertexBuffer.Unbind();
-            //Unbind();
+            Unbind();
+            vertexBuffer.Unbind();
+            _indexBuffer?.Unbind();
 
             _vertexBuffers.Add(vertexBuffer);
 
-            VerticesCount += vertexBuffer.Count;
+            //VerticesCount += vertexBuffer.Count;
         }
 
         public void SetIndexBuffer(IIndexBuffer buffer)

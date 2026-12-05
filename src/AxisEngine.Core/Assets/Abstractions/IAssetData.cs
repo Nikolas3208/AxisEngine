@@ -7,6 +7,7 @@ namespace AxisEngine.Core.Assets.Abstractions
     [JsonDerivedType(typeof(Texture2DAssetData), typeDiscriminator: "texture2D")]
     [JsonDerivedType(typeof(ShaderAssetData), typeDiscriminator: "shader")]
     [JsonDerivedType(typeof(MaterialAssetData), typeDiscriminator:"material")]
+    [JsonDerivedType(typeof(MeshAssetData), typeDiscriminator:"mesh")]
     public interface IAssetData
     {
         [JsonPropertyName("dependences")]
