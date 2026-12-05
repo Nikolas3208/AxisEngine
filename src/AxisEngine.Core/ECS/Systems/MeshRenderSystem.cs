@@ -5,7 +5,7 @@ using AxisEngine.ECS;
 
 namespace AxisEngine.Core.ECS.Systems
 {
-    public class MeshRenderSystem : ISystem
+    public class MeshRenderSystem : IUpdateSystem
     {
         private IRenderer _renderer;
 

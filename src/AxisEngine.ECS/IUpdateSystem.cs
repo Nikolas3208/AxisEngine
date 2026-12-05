@@ -1,6 +1,6 @@
 ﻿namespace AxisEngine.ECS
 {
-    public interface ISystem
+    public interface IUpdateSystem
     {
         void Update(IEntityStore entityStore);
     }
