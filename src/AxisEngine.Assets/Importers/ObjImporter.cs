@@ -1,14 +1,39 @@
-﻿using AxisEngine.Core.Assets;
+﻿using AxisEngine.Assets.Dto;
+using AxisEngine.Core.Assets;
 using AxisEngine.Core.Assets.Abstractions;
 using AxisEngine.Core.Common;
 using AxisEngine.Core.Graphics.Assets;
 using AxisEngine.Mathematics;
+using System.ComponentModel.Design;
 using System.Globalization;
 
 namespace AxisEngine.Assets.Importers
 {
     public class ObjImporter : IAssetImporter
     {
+        private List<Vertex> _vertices;
+        private List<uint> _indices;
+
+        private List<Vector3> _position;
+        private List<Vector3> _normal;
+        private List<Vector2> _texCoord;
+        private List<Face> _faces;
+
+        private Dictionary<Vertex, int> _verticesKey;
+
+        public ObjImporter()
+        {
+            _vertices = new List<Vertex>();
+            _indices = new List<uint>();
+
+            _position = new List<Vector3>();
+            _normal = new List<Vector3>();
+            _texCoord = new List<Vector2>();
+            _faces = new List<Face>();
+
+            _verticesKey = new Dictionary<Vertex, int>();
+        }
+
         public string[] SupportedAssets => [".obj"];
 
         public async Task<IAsset> Import(MetaData metaData)
@@ -16,16 +41,13 @@ namespace AxisEngine.Assets.Importers
             if (!File.Exists(metaData.FilePath))
                 throw new FileNotFoundException();
 
-            List<Vertex> vertices = new List<Vertex>();
-            List<uint> indices = new List<uint>();
+            _vertices.Clear();
+            _indices.Clear();
+            _verticesKey.Clear();
 
-            List<Vector3> positions = new List<Vector3>();
-            List<Vector3> normals = new List<Vector3>();
-            List<Vector2> texCoords = new List<Vector2>();
-
-            List<int> faces = new List<int>();
-
-            Dictionary<Vertex, int> verticesKeys = new Dictionary<Vertex, int>();
+            _position.Clear();
+            _normal.Clear();
+            _texCoord.Clear();
 
             foreach (var line in File.ReadLines(metaData.FilePath))
             {
@@ -38,19 +60,19 @@ namespace AxisEngine.Assets.Importers
                         break;
 
                     case "v":
-                        positions.Add(ParseToVector3(parts));
+                        _position.Add(ParseToVector3(parts));
                         break;
 
                     case "vt":
-                        texCoords.Add(ParseToVector2(parts));
+                        _texCoord.Add(ParseToVector2(parts));
                         break;
 
                     case "vn":
-                        normals.Add(ParseToVector3(parts));
+                        _normal.Add(ParseToVector3(parts));
                         break;
 
                     case "f":
-                        faces.AddRange(ParseFace(parts));
+                        _faces.AddRange(ParseFace(parts));
                         break;
 
                     case "mtllib":
@@ -62,21 +84,39 @@ namespace AxisEngine.Assets.Importers
             }
 
 
-            for(int i = 0; i < faces.Count; i += 3)
-{
-                var vertex = new Vertex(positions[faces[i]], normals[faces[i + 2]], texCoords[faces[i + 1]]);
+            for(int i = 0; i < _faces.Count; i++)
+            {
+                Face face = _faces[i];
 
-                if (!verticesKeys.TryGetValue(vertex, out int index))
+                var vertex = new Vertex();
+
+                switch(face.FaceType)
                 {
-                    index = vertices.Count;
-                    vertices.Add(vertex);
-                    verticesKeys[vertex] = index;
+                    case FaceType.Position:
+                        vertex = new Vertex(_position[face.Position]);
+                        break;
+                    case FaceType.PositionNormal:
+                        vertex = new Vertex(_position[face.Position], _normal[face.Normal]);
+                        break;
+                    case FaceType.PositionTexCoord:
+                        vertex = new Vertex(_position[face.Position], _texCoord[face.TexCoord]);
+                        break;
+                    case FaceType.PositionTexCoordNormal:
+                        vertex = new Vertex(_position[face.Position], _normal[face.Normal], _texCoord[face.TexCoord]);
+                        break;
                 }
 
-                indices.Add((uint)index);
+                if (!_verticesKey.TryGetValue(vertex, out int index))
+                {
+                    index = _vertices.Count;
+                    _vertices.Add(vertex);
+                    _verticesKey[vertex] = index;
+                }
+
+                _indices.Add((uint)index);
             }
 
-            return new MeshAsset(metaData.Id, metaData.Name, metaData.FilePath, new MeshAssetData(vertices, indices));
+            return new MeshAsset(metaData.Id, metaData.Name, metaData.FilePath, new MeshAssetData(_vertices, _indices));
         }
 
         private Vector3 ParseToVector3(string[] values)
@@ -102,19 +142,60 @@ namespace AxisEngine.Assets.Importers
             return new Vector2(x, y);
         }
 
-        private List<int> ParseFace(string[] values)
+        private List<Face> ParseFace(string[] values)
         {
-            var faces = new List<int>();
+            var faces = new List<Face>();
 
-            for(int i = 1; i < values.Length; i++)
+            foreach(var facesString in values)
             {
-                var faceStrings = values[i].Split('/');
+                if (facesString == "f")
+                    continue;
 
-                foreach (var face in faceStrings)
+                FaceType faceType = FaceType.None;
+
+                var faceString = facesString.Split('/');
+
+                
+                int texCoord = 0;// int.Parse(faceString[1]);
+                int normal = 0;// int.Parse(faceString[2]);
+
+                if (string.IsNullOrEmpty(faceString[0]))
+                    throw new Exception("Filed pars face.");
+
+                int position = int.Parse(faceString[0]) - 1;
+
+                if (string.IsNullOrEmpty(faceString[1]))
+                    faceType = FaceType.PositionNormal;
+                else
                 {
-                    faces.Add(int.Parse(face) - 1);
+                    texCoord = int.Parse(faceString[1]) - 1;
                 }
+                if(string.IsNullOrEmpty(faceString[2]) && faceType == FaceType.PositionNormal)
+                {
+                    faceType = FaceType.Position;
+                }
+                else if (string.IsNullOrEmpty(faceString[2]))
+                    faceType = FaceType.PositionTexCoord;
+                else 
+                {
+                    normal = int.Parse(faceString[2]) - 1;
+                }
+
+                if (faceType == FaceType.None)
+                    faceType = FaceType.PositionTexCoordNormal;
+
+                faces.Add(new Face(faceType, position, texCoord, normal));
             }
+
+            //for(int i = 1; i < values.Length; i++)
+            //{
+            //    var faceStrings = values[i].Split('/');
+
+            //    foreach (var face in faceStrings)
+            //    {
+            //        faces.Add(int.Parse(face) - 1);
+            //    }
+            //}
 
             return faces;
         }

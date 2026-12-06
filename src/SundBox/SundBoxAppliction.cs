@@ -32,6 +32,7 @@ namespace SundBox
         private Guid meshEntityId = Guid.NewGuid();
         private Guid _materialId = Guid.Parse("b68dcf72-5f97-4ac8-b56a-0f3c771da6d6");
         private Guid _meshId = Guid.Parse("86023235-329a-42b8-a1e4-2d81eb9a7762");
+        private Guid _meshTestId = Guid.Parse("3c219e11-1535-4de6-bdc9-c6bb15696067");
 
         private void Window_OnLoad()
         {
@@ -58,7 +59,7 @@ namespace SundBox
             _entityStore.AddComponent(meshEntity, new Transform());
             _entityStore.AddComponent(meshEntity, new MeshRender()
             {
-                Mesh = _meshId,
+                Mesh = _meshTestId,
                 Material = _materialId
             });
         }
