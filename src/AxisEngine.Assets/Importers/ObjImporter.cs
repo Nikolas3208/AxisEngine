@@ -83,10 +83,35 @@ namespace AxisEngine.Assets.Importers
                 }
             }
 
+            var newFaces = new List<Face>();
 
-            for(int i = 0; i < _faces.Count; i++)
+            for (int i = 0; i < _faces.Count; i++)
             {
                 Face face = _faces[i];
+
+                if (face.IsTriangle)
+                {
+                    newFaces.Add(_faces[i]);
+                    continue;
+                }
+
+                if (_faces.Count - 3 == i)
+                    break;
+
+                newFaces.Add(_faces[i]);
+                newFaces.Add(_faces[i + 1]);
+                newFaces.Add(_faces[i + 2]);
+                newFaces.Add(_faces[i]);
+                newFaces.Add(_faces[i + 2]);
+                newFaces.Add(_faces[i + 3]);
+
+                i += 3;
+            }
+
+
+            for (int i = 0; i < newFaces.Count; i++)
+            {
+                Face face = newFaces[i];
 
                 var vertex = new Vertex();
 
@@ -144,6 +169,11 @@ namespace AxisEngine.Assets.Importers
 
         private List<Face> ParseFace(string[] values)
         {
+            bool isTriangle = true;
+
+            if (values.Length == 5)
+                isTriangle = false;
+
             var faces = new List<Face>();
 
             foreach(var facesString in values)
@@ -154,6 +184,7 @@ namespace AxisEngine.Assets.Importers
                 FaceType faceType = FaceType.None;
 
                 var faceString = facesString.Split('/');
+
 
                 
                 int texCoord = 0;// int.Parse(faceString[1]);
@@ -184,7 +215,7 @@ namespace AxisEngine.Assets.Importers
                 if (faceType == FaceType.None)
                     faceType = FaceType.PositionTexCoordNormal;
 
-                faces.Add(new Face(faceType, position, texCoord, normal));
+                faces.Add(new Face(faceType, position, texCoord, normal, isTriangle));
             }
 
             //for(int i = 1; i < values.Length; i++)

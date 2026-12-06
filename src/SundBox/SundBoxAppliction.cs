@@ -59,7 +59,7 @@ namespace SundBox
             _entityStore.AddComponent(meshEntity, new Transform());
             _entityStore.AddComponent(meshEntity, new MeshRender()
             {
-                Mesh = _meshTestId,
+                Mesh = _meshId,
                 Material = _materialId
             });
         }
