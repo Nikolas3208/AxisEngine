@@ -1,4 +1,5 @@
-﻿using AxisEngine.ECS;
+﻿using AxisEngine.Core.Graphics.Abstractions;
+using AxisEngine.ECS;
 using AxisEngine.Mathematics;
 
 namespace AxisEngine.Core.ECS.Components
@@ -70,6 +71,12 @@ namespace AxisEngine.Core.ECS.Components
             _up = Vector3.Normalize(Vector3.Cross(_right, _front));
         }
 
+        public void UpdateRotation(Vector3 rotation)
+        {
+            Yaw = rotation.Y;
+            Pitch = rotation.X;
+        }
+
         public Matrix4 GetView(Vector3 position)
         {
             if (_updateVectors)
@@ -80,7 +87,7 @@ namespace AxisEngine.Core.ECS.Components
 
         public Matrix4 GetProjectionMatrix()
         {
-            return Matrix4.CreatePerspectiveFieldOfView(_fov, AspectRatio, 1f, 10000f);
+            return Matrix4.CreatePerspectiveFieldOfView(_fov, AspectRatio, 0.1f, 10000f);
         }
 
         public void Resize(int width, int height)

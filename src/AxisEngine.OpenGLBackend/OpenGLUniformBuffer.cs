@@ -17,7 +17,7 @@ namespace AxisEngine.OpenGLBackend
 
             Handle = GL.GenBuffer();
             GL.BindBuffer(BufferTarget.UniformBuffer, Handle);
-            GL.BufferData(BufferTarget.UniformBuffer, _size, IntPtr.Zero, BufferUsageHint.StaticDraw);
+            GL.BufferData(BufferTarget.UniformBuffer, _size, IntPtr.Zero, BufferUsageHint.DynamicDraw);
             GL.BindBuffer(BufferTarget.UniformBuffer, 0);
 
             GL.BindBufferBase(BufferRangeTarget.UniformBuffer, (int)uniformBufferPoint, Handle);
@@ -26,7 +26,7 @@ namespace AxisEngine.OpenGLBackend
         public void SetData(T data)
         {
             GL.BindBuffer(BufferTarget.UniformBuffer, Handle);
-            GL.BufferData(BufferTarget.UniformBuffer, _size, ref data, BufferUsageHint.StaticDraw);
+            GL.BufferSubData(BufferTarget.UniformBuffer, IntPtr.Zero, _size, ref data);
             GL.BindBuffer(BufferTarget.UniformBuffer, 0);
         }
 

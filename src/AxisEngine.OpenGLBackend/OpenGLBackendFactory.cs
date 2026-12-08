@@ -22,6 +22,8 @@ namespace AxisEngine.OpenGLBackend
             renderer.RegisterRenderSystem(new OpenGLCameraSystem());
         }
 
+        #region Placeholder
+
         private static OpenGLMesh CreateQuadPlaceholder()
         {
             var mesh = new OpenGLMesh { Id = Guid.Empty };
@@ -132,16 +134,19 @@ namespace AxisEngine.OpenGLBackend
             resourceLoadingQueue.RegisterResourceCreator(new OpenGLMeshCreator());
         }
 
+        #endregion
+
         public GraphicsContext Create(ApplicationOptions options, IResourceManager resourceManager)
         {
-            IWindow window = new OpenGLWindow(options.WindowOptions);
-            IRenderer renderer = new OpenGLRenderer(resourceManager);
+            OpenGLWindow window = new OpenGLWindow(options.WindowOptions);
+            OpenGLRenderer renderer = new OpenGLRenderer(resourceManager);
+            OpenGLInput input = new OpenGLInput(window.GetKeyboardState(), window.GetMouseState());
 
             SetAllRenderSystem(renderer);
             RegisterDefaultPlaceholders(resourceManager);
             RegisterResourceCreators(resourceManager.GetResourceLoadingQueue());
 
-            return new GraphicsContext(window, renderer);
+            return new GraphicsContext(window, renderer, input);
         }
     }
 }

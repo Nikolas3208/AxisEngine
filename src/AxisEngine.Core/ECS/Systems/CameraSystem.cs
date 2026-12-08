@@ -23,8 +23,8 @@ namespace AxisEngine.Core.ECS.Systems
                 var transform = entityStore.GetComponent<Transform>(entity);
                 var camera = entityStore.GetComponent<CameraComponent>(entity);
 
-                camera.Yaw = transform.Rotation.Y;
-                camera.Pitch = transform.Rotation.X;
+                camera.UpdateRotation(transform.Rotation);
+
 
                 _renderer.Add(new CameraCommand(camera.GetProjectionMatrix(), 
                     camera.GetView(transform.Position), 

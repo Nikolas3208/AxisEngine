@@ -3,7 +3,9 @@ using AxisEngine.Core.Graphics.Abstractions;
 using AxisEngine.Core.Graphics.Events;
 using AxisEngine.Mathematics;
 using OpenTK.Graphics.OpenGL4;
+using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Desktop;
+using OpenTK.Windowing.GraphicsLibraryFramework;
 
 namespace AxisEngine.OpenGLBackend
 {
@@ -32,8 +34,11 @@ namespace AxisEngine.OpenGLBackend
             _window.RenderFrame += (_) => { OnRender?.Invoke(); };
             _window.Resize += (e) => { OnResize?.Invoke(new EventArgsResize(e.Width, e.Height)); };
             _window.Closing += (_) => { OnClose?.Invoke(); };
-
         }
+
+        public KeyboardState GetKeyboardState() => _window.KeyboardState;
+        public MouseState GetMouseState() => _window.MouseState;
+
 
         public void ClearBuffers(Core.Graphics.ClearBufferMask mask)
         {

@@ -2,6 +2,7 @@
 using AxisEngine.Core.Application;
 using AxisEngine.Core.Application.Abstractions;
 using AxisEngine.Core.Assets.Abstractions;
+using AxisEngine.Core.Common;
 using AxisEngine.Core.Graphics.Abstractions;
 using AxisEngine.Core.Graphics.Abstractions.Renderer;
 using AxisEngine.Core.Resources;
@@ -14,6 +15,7 @@ namespace AxisEngine
 
         protected readonly IWindow window;
         protected readonly IRenderer renderer;
+        protected readonly IInput input;
         protected IAssetManager assetManager;
         protected IAssetLoadingQueue assetLoadingQueue;
         protected IResourceManager resourceManager;
@@ -38,6 +40,7 @@ namespace AxisEngine
 
             window = graphicsContext.Window;
             renderer = graphicsContext.Renderer;
+            input = graphicsContext.Input;
         }
 
         public void Run() => window.Run();

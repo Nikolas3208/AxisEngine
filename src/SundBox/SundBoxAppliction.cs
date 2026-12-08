@@ -8,6 +8,7 @@ using AxisEngine.Core.Graphics.Events;
 using AxisEngine.ECS;
 using AxisEngine.Mathematics;
 using OpenTK.Graphics.OpenGL4;
+using SundBox.Systems;
 
 namespace SundBox
 {
@@ -73,6 +74,7 @@ namespace SundBox
 
             assetManager.LoadAllMetaData();
 
+            _updateSystems.Add(new CameraController(input));
             _updateSystems.Add(new CameraSystem(renderer));
             _updateSystems.Add(new MeshRenderSystem(renderer));
 
@@ -81,14 +83,14 @@ namespace SundBox
             _entityStore.Create(cameraEntityId, out Entity cameraEntity);
             _entityStore.AddComponent(cameraEntity, new Transform()
             {
-                Position = new Vector3(0, 800, 800)
+                Position = new Vector3(0, 0, 3)
             });
             _entityStore.AddComponent(cameraEntity, new CameraComponent(1920f / 1080f));
 
             _entityStore.Create(meshEntityId, out Entity meshEntity);
             _entityStore.AddComponent(meshEntity, new Transform()
             {
-                Scale = new Vector3(6f)
+                Scale = new Vector3(1f)
             });
             _entityStore.AddComponent(meshEntity, new MeshRender()
             {
@@ -127,16 +129,11 @@ namespace SundBox
             GL.Enable(EnableCap.DepthTest);
         }
 
-        private float _angle = 0;
+        public static float DeltaTime { get; private set; }
+
         private void Window_OnUpdate(float dt)
         {
-            _angle += dt * 10;
-
-            if (_angle > 360)
-                _angle = 0;
-
-            //_entityStore.GetComponent<Transform>(cameraEntityId)
-            _entityStore.GetComponent<Transform>(meshEntityId).Rotation = new Vector3(0, _angle, 0);
+            DeltaTime = dt;
 
             assetLoadingQueue.LoadAll();
             resourceLoadingQueue.LoadAll();
