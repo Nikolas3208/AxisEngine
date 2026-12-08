@@ -1,234 +1,264 @@
-﻿using AxisEngine.Assets.Dto;
-using AxisEngine.Core.Assets;
+﻿using AxisEngine.Core.Assets;
 using AxisEngine.Core.Assets.Abstractions;
 using AxisEngine.Core.Common;
+using AxisEngine.Core.Graphics;
 using AxisEngine.Core.Graphics.Assets;
 using AxisEngine.Mathematics;
-using System.ComponentModel.Design;
 using System.Globalization;
 
 namespace AxisEngine.Assets.Importers
 {
     public class ObjImporter : IAssetImporter
     {
-        private List<Vertex> _vertices;
-        private List<uint> _indices;
-
-        private List<Vector3> _position;
-        private List<Vector3> _normal;
-        private List<Vector2> _texCoord;
-        private List<Face> _faces;
-
-        private Dictionary<Vertex, int> _verticesKey;
-
-        public ObjImporter()
-        {
-            _vertices = new List<Vertex>();
-            _indices = new List<uint>();
-
-            _position = new List<Vector3>();
-            _normal = new List<Vector3>();
-            _texCoord = new List<Vector2>();
-            _faces = new List<Face>();
-
-            _verticesKey = new Dictionary<Vertex, int>();
-        }
+        private const int Missing = -1;
 
         public string[] SupportedAssets => [".obj"];
 
         public async Task<IAsset> Import(MetaData metaData)
         {
             if (!File.Exists(metaData.FilePath))
-                throw new FileNotFoundException();
+                throw new FileNotFoundException("OBJ file not found.", metaData.FilePath);
 
-            _vertices.Clear();
-            _indices.Clear();
-            _verticesKey.Clear();
+            // Всё состояние живёт в этом объекте и создаётся заново на каждый импорт.
+            var state = new ParseState(metaData.Name);
 
-            _position.Clear();
-            _normal.Clear();
-            _texCoord.Clear();
+            foreach (var line in await File.ReadAllLinesAsync(metaData.FilePath))
+                ParseLine(line, state);
 
-            foreach (var line in File.ReadLines(metaData.FilePath))
+            state.CloseSubMesh();
+
+            var meshData = new MeshAssetData(state.Vertices, state.Indices, state.SubMeshes);
+            return new MeshAsset(metaData.Id, metaData.Name, metaData.FilePath, meshData);
+        }
+
+        // ---------------------------------------------------------------- разбор строк
+
+        private static void ParseLine(string line, ParseState state)
+        {
+            var parts = line.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length == 0)
+                return;
+
+            switch (parts[0])
             {
-                var parts = line.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
-                if (parts.Length == 0) continue;
-
-                switch (parts[0])
-                {
-                    case "o":
-                        break;
-
-                    case "v":
-                        _position.Add(ParseToVector3(parts));
-                        break;
-
-                    case "vt":
-                        _texCoord.Add(ParseToVector2(parts));
-                        break;
-
-                    case "vn":
-                        _normal.Add(ParseToVector3(parts));
-                        break;
-
-                    case "f":
-                        _faces.AddRange(ParseFace(parts));
-                        break;
-
-                    case "mtllib":
-                        break;
-
-                    case "usemtl":
-                        break;
-                }
-            }
-
-            var newFaces = new List<Face>();
-
-            for (int i = 0; i < _faces.Count; i++)
-            {
-                Face face = _faces[i];
-
-                if (face.IsTriangle)
-                {
-                    newFaces.Add(_faces[i]);
-                    continue;
-                }
-
-                if (_faces.Count - 3 == i)
+                case "v":
+                    state.Positions.Add(ParseVector3(parts));
                     break;
 
-                newFaces.Add(_faces[i]);
-                newFaces.Add(_faces[i + 1]);
-                newFaces.Add(_faces[i + 2]);
-                newFaces.Add(_faces[i]);
-                newFaces.Add(_faces[i + 2]);
-                newFaces.Add(_faces[i + 3]);
+                case "vt":
+                    state.TexCoords.Add(ParseVector2(parts));
+                    break;
 
-                i += 3;
+                case "vn":
+                    state.Normals.Add(ParseVector3(parts));
+                    break;
+
+                case "f":
+                    ParseFace(parts, state);
+                    break;
+
+                case "o":
+                case "g":
+                    state.SetCurrentName(ReadName(parts));
+                    break;
+
+                case "usemtl":
+                    state.CurrentMaterial = ReadName(parts);
+                    break;
+
+                    // mtllib, s, комментарии и всё остальное пока игнорируется
             }
-
-
-            for (int i = 0; i < newFaces.Count; i++)
-            {
-                Face face = newFaces[i];
-
-                var vertex = new Vertex();
-
-                switch(face.FaceType)
-                {
-                    case FaceType.Position:
-                        vertex = new Vertex(_position[face.Position]);
-                        break;
-                    case FaceType.PositionNormal:
-                        vertex = new Vertex(_position[face.Position], _normal[face.Normal]);
-                        break;
-                    case FaceType.PositionTexCoord:
-                        vertex = new Vertex(_position[face.Position], _texCoord[face.TexCoord]);
-                        break;
-                    case FaceType.PositionTexCoordNormal:
-                        vertex = new Vertex(_position[face.Position], _normal[face.Normal], _texCoord[face.TexCoord]);
-                        break;
-                }
-
-                if (!_verticesKey.TryGetValue(vertex, out int index))
-                {
-                    index = _vertices.Count;
-                    _vertices.Add(vertex);
-                    _verticesKey[vertex] = index;
-                }
-
-                _indices.Add((uint)index);
-            }
-
-            return new MeshAsset(metaData.Id, metaData.Name, metaData.FilePath, new MeshAssetData(_vertices, _indices));
         }
 
-        private Vector3 ParseToVector3(string[] values)
+        private static string ReadName(string[] parts)
         {
-            if (values.Length < 4)
+            return parts.Length > 1
+                ? string.Join(' ', parts, 1, parts.Length - 1)
+                : string.Empty;
+        }
+
+        private static Vector3 ParseVector3(string[] parts)
+        {
+            if (parts.Length < 4)
                 return Vector3.Zero;
 
-            float x = float.Parse(values[1], CultureInfo.InvariantCulture);
-            float y = float.Parse(values[2], CultureInfo.InvariantCulture);
-            float z = float.Parse(values[3], CultureInfo.InvariantCulture);
-
-            return new Vector3(x, y, z);
+            return new Vector3(ParseFloat(parts[1]), ParseFloat(parts[2]), ParseFloat(parts[3]));
         }
 
-        private Vector2 ParseToVector2(string[] values)
+        private static Vector2 ParseVector2(string[] parts)
         {
-            if (values.Length < 3)
+            if (parts.Length < 3)
                 return Vector2.Zero;
 
-            float x = float.Parse(values[1], CultureInfo.InvariantCulture);
-            float y = float.Parse(values[2], CultureInfo.InvariantCulture);
-
-            return new Vector2(x, y);
+            return new Vector2(ParseFloat(parts[1]), ParseFloat(parts[2]));
         }
 
-        private List<Face> ParseFace(string[] values)
+        private static float ParseFloat(string value)
         {
-            bool isTriangle = true;
+            return float.Parse(value, CultureInfo.InvariantCulture);
+        }
 
-            if (values.Length == 5)
-                isTriangle = false;
+        // ---------------------------------------------------------------- грани
 
-            var faces = new List<Face>();
+        /// <summary>
+        /// Разбирает строку "f" и сразу триангулирует её веером от первой вершины:
+        /// грань из n вершин даёт n - 2 треугольника (p0, p1, p2), (p0, p2, p3), ...
+        /// Работает для выпуклых многоугольников.
+        /// </summary>
+        private static void ParseFace(string[] parts, ParseState state)
+        {
+            int vertexCount = parts.Length - 1;
+            if (vertexCount < 3)
+                return;
 
-            foreach(var facesString in values)
+            var faceVertices = new FaceVertex[vertexCount];
+            for (int i = 0; i < vertexCount; i++)
+                faceVertices[i] = ParseFaceVertex(parts[i + 1], state);
+
+            state.BeginFace();
+
+            for (int i = 1; i < vertexCount - 1; i++)
             {
-                if (facesString == "f")
-                    continue;
+                state.AddIndexFor(faceVertices[0]);
+                state.AddIndexFor(faceVertices[i]);
+                state.AddIndexFor(faceVertices[i + 1]);
+            }
+        }
 
-                FaceType faceType = FaceType.None;
+        /// <summary>
+        /// Разбирает одну вершину грани: "v", "v/vt", "v//vn" или "v/vt/vn".
+        /// </summary>
+        private static FaceVertex ParseFaceVertex(string token, ParseState state)
+        {
+            var fields = token.Split('/');
 
-                var faceString = facesString.Split('/');
+            int position = ResolveIndex(fields[0], state.Positions.Count);
+            int texCoord = fields.Length > 1 ? ResolveIndex(fields[1], state.TexCoords.Count) : Missing;
+            int normal = fields.Length > 2 ? ResolveIndex(fields[2], state.Normals.Count) : Missing;
 
+            if (position == Missing)
+                throw new FormatException($"Face vertex '{token}' has no position index.");
 
-                
-                int texCoord = 0;// int.Parse(faceString[1]);
-                int normal = 0;// int.Parse(faceString[2]);
+            return new FaceVertex(position, texCoord, normal);
+        }
 
-                if (string.IsNullOrEmpty(faceString[0]))
-                    throw new Exception("Filed pars face.");
+        /// <summary>
+        /// Индексы в OBJ начинаются с 1, отрицательные считаются с конца уже прочитанного списка.
+        /// Пустое поле означает, что данных нет (Missing).
+        /// </summary>
+        private static int ResolveIndex(string field, int count)
+        {
+            if (string.IsNullOrEmpty(field))
+                return Missing;
 
-                int position = int.Parse(faceString[0]) - 1;
+            int index = int.Parse(field, CultureInfo.InvariantCulture);
+            int resolved = index > 0 ? index - 1 : count + index;
 
-                if (string.IsNullOrEmpty(faceString[1]))
-                    faceType = FaceType.PositionNormal;
-                else
-                {
-                    texCoord = int.Parse(faceString[1]) - 1;
-                }
-                if(string.IsNullOrEmpty(faceString[2]) && faceType == FaceType.PositionNormal)
-                {
-                    faceType = FaceType.Position;
-                }
-                else if (string.IsNullOrEmpty(faceString[2]))
-                    faceType = FaceType.PositionTexCoord;
-                else 
-                {
-                    normal = int.Parse(faceString[2]) - 1;
-                }
+            if (index == 0 || resolved < 0 || resolved >= count)
+                throw new FormatException($"Face index '{field}' is out of range (available: {count}).");
 
-                if (faceType == FaceType.None)
-                    faceType = FaceType.PositionTexCoordNormal;
+            return resolved;
+        }
 
-                faces.Add(new Face(faceType, position, texCoord, normal, isTriangle));
+        // ---------------------------------------------------------------- вспомогательные типы
+
+        private readonly record struct FaceVertex(int Position, int TexCoord, int Normal);
+
+        private sealed class ParseState
+        {
+            private readonly string _defaultName;
+            private readonly Dictionary<Vertex, uint> _vertexLookup = new();
+
+            // Открытый (ещё не закрытый) подмеш.
+            private bool _hasOpenSubMesh;
+            private string _openName = string.Empty;
+            private string _openMaterial = string.Empty;
+            private int _openStart;
+
+            public ParseState(string defaultName)
+            {
+                _defaultName = defaultName;
+                CurrentName = defaultName;
             }
 
-            //for(int i = 1; i < values.Length; i++)
-            //{
-            //    var faceStrings = values[i].Split('/');
+            public List<Vector3> Positions { get; } = new();
+            public List<Vector3> Normals { get; } = new();
+            public List<Vector2> TexCoords { get; } = new();
 
-            //    foreach (var face in faceStrings)
-            //    {
-            //        faces.Add(int.Parse(face) - 1);
-            //    }
-            //}
+            public List<Vertex> Vertices { get; } = new();
+            public List<uint> Indices { get; } = new();
+            public List<SubMesh> SubMeshes { get; } = new();
 
-            return faces;
+            public string CurrentName { get; private set; }
+            public string CurrentMaterial { get; set; } = string.Empty;
+
+            public void SetCurrentName(string name)
+            {
+                CurrentName = name.Length > 0 ? name : _defaultName;
+            }
+
+            /// <summary>
+            /// Вызывается перед добавлением индексов новой грани. Если имя или материал
+            /// изменились с прошлой грани, закрывает предыдущий подмеш и открывает новый.
+            /// Подмеш без граней так никогда не появляется.
+            /// </summary>
+            public void BeginFace()
+            {
+                if (_hasOpenSubMesh && _openName == CurrentName && _openMaterial == CurrentMaterial)
+                    return;
+
+                CloseSubMesh();
+
+                _openName = CurrentName;
+                _openMaterial = CurrentMaterial;
+                _openStart = Indices.Count;
+                _hasOpenSubMesh = true;
+            }
+
+            public void CloseSubMesh()
+            {
+                if (!_hasOpenSubMesh)
+                    return;
+
+                SubMeshes.Add(new SubMesh(_openName, _openMaterial, _openStart, Indices.Count - _openStart));
+                _hasOpenSubMesh = false;
+            }
+
+            /// <summary>
+            /// Добавляет в общий буфер индексов индекс вершины. Одинаковые вершины
+            /// (позиция + нормаль + UV) во всём файле используют одну запись.
+            /// </summary>
+            public void AddIndexFor(FaceVertex faceVertex)
+            {
+                var vertex = CreateVertex(faceVertex);
+
+                if (!_vertexLookup.TryGetValue(vertex, out uint index))
+                {
+                    index = (uint)Vertices.Count;
+                    Vertices.Add(vertex);
+                    _vertexLookup[vertex] = index;
+                }
+
+                Indices.Add(index);
+            }
+
+            private Vertex CreateVertex(FaceVertex faceVertex)
+            {
+                var position = Positions[faceVertex.Position];
+                bool hasTexCoord = faceVertex.TexCoord != Missing;
+                bool hasNormal = faceVertex.Normal != Missing;
+
+                if (hasTexCoord && hasNormal)
+                    return new Vertex(position, Normals[faceVertex.Normal], TexCoords[faceVertex.TexCoord]);
+
+                if (hasNormal)
+                    return new Vertex(position, Normals[faceVertex.Normal]);
+
+                if (hasTexCoord)
+                    return new Vertex(position, TexCoords[faceVertex.TexCoord]);
+
+                return new Vertex(position);
+            }
         }
     }
 }

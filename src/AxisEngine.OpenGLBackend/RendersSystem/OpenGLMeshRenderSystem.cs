@@ -25,21 +25,35 @@ namespace AxisEngine.OpenGLBackend.RendersSystem
                 {
                     continue;
                 }
-                if(!resourceManager.TryGet<OpenGLMaterial>(meshCmd.MaterailId, out var material))
+                //if(!resourceManager.TryGet<OpenGLMaterial>(meshCmd.MaterailId, out var material))
+                //{
+                //    continue;
+                //}
+
+
+                foreach (var subMesh in mesh.SubMeshes)
                 {
-                    continue;
+                    if (!meshCmd.Materials.TryGetValue(subMesh.MaterialName, out var materialId))
+                    {
+                        materialId = Guid.Empty;
+                    }
+
+                    if (resourceManager.TryGet<OpenGLMaterial>(materialId, out var material))
+                    {
+                        IShader shader = material.GetShader(RenderPass.Forward);
+
+                        shader.SetMatrix4("u_Model", meshCmd.Model);
+
+                        material.Use(RenderPass.Forward);
+                        mesh.Bind();
+
+                        GL.DrawElements(PrimitiveType.Triangles, subMesh.IndexCount, DrawElementsType.UnsignedInt, (IntPtr)(subMesh.IndexStart * sizeof(uint)));
+                    }
+                    else
+                    {
+                        Console.WriteLine($"Material {subMesh.MaterialName} with id {materialId} not found.");
+                    }
                 }
-
-                GL.Enable(EnableCap.DepthTest);
-
-                IShader shader = material.GetShader(RenderPass.Forward);
-
-                shader.SetMatrix4("u_Model", meshCmd.Model);
-
-                material.Use(RenderPass.Forward);
-                mesh.Bind();
-
-                GL.DrawElements(PrimitiveType.Triangles, mesh.IndicesCount, DrawElementsType.UnsignedInt, 0);
             }
         }
 

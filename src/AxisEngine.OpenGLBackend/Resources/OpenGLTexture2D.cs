@@ -83,15 +83,18 @@ namespace AxisEngine.OpenGLBackend.Resources
             GL.TexImage2D(TextureTarget.Texture2D, 0, PixelInternalFormat.Rgba, width, height,
                     0, PixelFormat.Rgba, PixelType.UnsignedByte, data);
 
-            GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMinFilter, 
-                smooth ? (int)TextureMinFilter.Linear : (int)TextureMinFilter.Nearest);
-            GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMagFilter, 
-                smooth ? (int)TextureMinFilter.Linear : (int)TextureMinFilter.Nearest);
+            GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMinFilter,
+                smooth ? (int)TextureMinFilter.LinearMipmapLinear : (int)TextureMinFilter.Nearest);
+            GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMagFilter,
+                smooth ? (int)TextureMinFilter.LinearMipmapLinear : (int)TextureMinFilter.Nearest);
             
             GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapS, 
                 repeat ? (int)TextureWrapMode.Repeat : (int)TextureWrapMode.ClampToBorder);
             GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapT, 
                 repeat ? (int)TextureWrapMode.Repeat : (int)TextureWrapMode.ClampToBorder);
+
+            GL.GenerateTextureMipmap(handle);
+            //GL.GenerateMipmap(GenerateMipmapTarget.Texture2D);
 
             GL.BindTexture(TextureTarget.Texture2D, 0);
 

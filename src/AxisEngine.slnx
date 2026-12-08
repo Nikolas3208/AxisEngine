@@ -2,6 +2,7 @@
   <Project Path="AxisEngine.Assets/AxisEngine.Assets.csproj" />
   <Project Path="AxisEngine.Core/AxisEngine.Core.csproj" />
   <Project Path="AxisEngine.ECS/AxisEngine.ECS.csproj" />
+  <Project Path="AxisEngine.Editor/AxisEngine.Editor.csproj" Id="accdaf8a-c3de-4a03-8434-0a0eb7f6589d" />
   <Project Path="AxisEngine.Mathematics/AxisEngine.Mathematics.csproj" />
   <Project Path="AxisEngine.OpenGLBackend/AxisEngine.OpenGLBackend.csproj" />
   <Project Path="AxisEngine/AxisEngine.csproj" />

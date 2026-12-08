@@ -16,23 +16,26 @@ namespace AxisEngine.OpenGLBackend.Resources.Creators
 
             IMaterial material = new OpenGLMaterial(asset.Id);
 
-            foreach(var shaderDto in materialAsset.MaterialData.Shaders)
-            {
-                var renderPass = shaderDto.Key;
-                var shaderId = shaderDto.Value;
 
-                if (resourceManager.TryGet(shaderId, out OpenGLShader? shader))
-                    material.SetShader(renderPass, shader);
-            }
-            
-            foreach(var textureDto in materialAsset.MaterialData.Textures)
-            {
-                var renderPass = textureDto.Key;
-                var shaderId = textureDto.Value;
+            if (materialAsset.MaterialData.Shaders is not null)
+                foreach (var shaderDto in materialAsset.MaterialData.Shaders)
+                {
+                    var renderPass = shaderDto.Key;
+                    var shaderId = shaderDto.Value;
 
-                if (resourceManager.TryGet(shaderId, out OpenGLTexture2D? texture))
-                    material.SetTexture(renderPass, texture);
-            }
+                    if (resourceManager.TryGet(shaderId, out OpenGLShader? shader))
+                        material.SetShader(renderPass, shader);
+                }
+
+            if (materialAsset.MaterialData.Textures is not null)
+                foreach (var textureDto in materialAsset.MaterialData.Textures)
+                {
+                    var renderPass = textureDto.Key;
+                    var shaderId = textureDto.Value;
+
+                    if (resourceManager.TryGet(shaderId, out OpenGLTexture2D? texture))
+                        material.SetTexture(renderPass, texture);
+                }
 
             return material;
         }

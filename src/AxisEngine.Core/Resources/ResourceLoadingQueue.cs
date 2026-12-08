@@ -67,6 +67,7 @@ namespace AxisEngine.Core.Resources
 
                 var resource = GetResourceCreator(asset.GetType()).Create(asset, _resourceManager);
                 _resourceManager.RegisterResource(resource.Id, resource);
+                Console.WriteLine($"Load Resource {resource.Id}.");
                 Pop();
                 created++;
             }

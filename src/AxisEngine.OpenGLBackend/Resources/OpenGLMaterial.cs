@@ -1,5 +1,6 @@
 ﻿using AxisEngine.Core.Graphics.Abstractions.Resources;
 using AxisEngine.Core.Graphics.Enums;
+using OpenTK.Graphics.OpenGL4;
 
 namespace AxisEngine.OpenGLBackend.Resources
 {
@@ -46,7 +47,11 @@ namespace AxisEngine.OpenGLBackend.Resources
 
         public void Use(RenderPass renderPass)
         {
-            if(_shaders.TryGetValue(renderPass, out var shader))
+            GL.Enable(EnableCap.CullFace);
+            GL.CullFace(TriangleFace.Back);
+            GL.FrontFace(FrontFaceDirection.Ccw);
+
+            if (_shaders.TryGetValue(renderPass, out var shader))
             {
                 int unit = 0;
                 foreach (var texture in _textures)

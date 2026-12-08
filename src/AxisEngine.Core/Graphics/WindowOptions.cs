@@ -9,8 +9,8 @@
 
         public WindowOptions()
         {
-            Width = 800;
-            Height = 600;
+            Width = 1920;
+            Height = 1080;
 
             Title = "Window";
         }

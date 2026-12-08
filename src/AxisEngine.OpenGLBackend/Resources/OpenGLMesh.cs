@@ -12,6 +12,7 @@ namespace AxisEngine.OpenGLBackend.Resources
     {
         private OpenGLIndexBuffer? _indexBuffer;
         private List<IVertexBuffer> _vertexBuffers;
+        private List<SubMesh> _subMeshes;
 
         public Guid Id { get; set; }
         public bool IsComplate { get; set; }
@@ -19,11 +20,14 @@ namespace AxisEngine.OpenGLBackend.Resources
         public int VerticesCount { get; set; }
         public int IndicesCount => _indexBuffer?.Count ?? 0;
 
+        public IReadOnlyList<SubMesh> SubMeshes => _subMeshes;
+
         public int Handle { get; }
 
         public OpenGLMesh()
         {
             _vertexBuffers = new List<IVertexBuffer>();
+            _subMeshes = new List<SubMesh>();
 
             Handle = GL.GenVertexArray();
 
@@ -35,6 +39,7 @@ namespace AxisEngine.OpenGLBackend.Resources
             Id = id;
 
             _vertexBuffers = new List<IVertexBuffer>();
+            _subMeshes = new List<SubMesh>();
 
             Handle = GL.GenVertexArray();
 
@@ -79,6 +84,11 @@ namespace AxisEngine.OpenGLBackend.Resources
 
             Bind();               // VAO должен быть привязан
             _indexBuffer.Bind();  // EBO запоминается в состоянии VAO
+        }
+
+        public void AddSubMeshRange(SubMesh[] subMeshes)
+        {
+            _subMeshes.AddRange(subMeshes);
         }
 
         public void Bind()

@@ -23,7 +23,7 @@ namespace AxisEngine.Core.ECS.Systems
                 var transorm = entityStore.GetComponent<Transform>(entity);
                 var meshRender = entityStore.GetComponent<MeshRender>(entity);
 
-                _renderer.Add(new MeshRenderCommand(meshRender.Mesh, meshRender.Material, transorm.GetModel()));
+                _renderer.Add(new MeshRenderCommand(meshRender.Mesh, meshRender.Materials ,transorm.GetModel()));
             }
         }
     }

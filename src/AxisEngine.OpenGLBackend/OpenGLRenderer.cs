@@ -53,8 +53,6 @@ namespace AxisEngine.OpenGLBackend
 
         public void Render()
         {
-            GL.Viewport(0, 0, 800, 600);
-
             try
             {
                 foreach (var renderSystem in _renderSystems)
@@ -72,7 +70,7 @@ namespace AxisEngine.OpenGLBackend
 
         public void Resize(int width, int height)
         {
-
+            GL.Viewport(0, 0, width, height);
         }
 
         public void Dispose()

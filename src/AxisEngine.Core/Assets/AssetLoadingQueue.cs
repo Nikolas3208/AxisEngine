@@ -44,6 +44,8 @@ namespace AxisEngine.Assets
 
                 var asset = LoadAsset(data).Result;
 
+                Console.WriteLine($"Load Asset {asset.Name} with id {asset.Id}");
+
                 _assetManager.RegisterAsset(asset);
 
                 _countLoadingTheFrame++;

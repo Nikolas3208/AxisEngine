@@ -56,6 +56,10 @@ namespace AxisEngine.Assets
             {
                 return AssetStatus.Failed;
             }
+            if (_assetsStatus.TryGetValue(id, out status) && status == AssetStatus.Loading)
+            {
+                return AssetStatus.Loading;
+            }
 
             if (!_metaDatas.TryGetValue(id, out var metaData))
                 return AssetStatus.Failed;
@@ -120,7 +124,7 @@ namespace AxisEngine.Assets
 
         public void LoadAllMetaData()
         {
-            var excludedExtensions = new[] { ".tmp", ".log", ".meta" };
+            var excludedExtensions = new[] { ".meta" };
 
             var assetsPath = Directory.GetFiles(_baseAssetFolder, "*.*", SearchOption.AllDirectories)
                 .Where(file =>
@@ -149,6 +153,10 @@ namespace AxisEngine.Assets
 
                     var metaData = JsonSerializer.Deserialize<MetaData>(jsonMeta, _metaDataSerializeOptions);
 
+                    if(metaData.Id.Equals(Guid.Parse("2822e15a-719b-433a-a140-055c45e2ee90")))
+                    {
+
+                    }
                     _metaDatas.TryAdd(metaData.Id, metaData);
                 }
                 else

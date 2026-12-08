@@ -12,12 +12,16 @@ namespace AxisEngine.Core.Graphics.Assets
         [JsonIgnore]
         public uint[] Indices { get; }
 
+        [JsonIgnore]
+        public SubMesh[] SubMeshes { get; }
+
         public Guid[] Dependences => Array.Empty<Guid>();
 
-        public MeshAssetData(List<Vertex> vertices, List<uint> indices)
+        public MeshAssetData(List<Vertex> vertices, List<uint> indices, List<SubMesh> subMeshes)
         {
             Vertices = vertices.ToArray();
             Indices = indices.ToArray();
+            SubMeshes = subMeshes.ToArray();
         }
     }
 }

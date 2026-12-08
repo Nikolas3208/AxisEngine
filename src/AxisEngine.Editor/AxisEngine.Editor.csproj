@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AxisEngine.Assets\AxisEngine.Assets.csproj" />
+    <ProjectReference Include="..\AxisEngine.Core\AxisEngine.Core.csproj" />
+    <ProjectReference Include="..\AxisEngine.ECS\AxisEngine.ECS.csproj" />
+    <ProjectReference Include="..\AxisEngine.Mathematics\AxisEngine.Mathematics.csproj" />
+    <ProjectReference Include="..\AxisEngine.OpenGLBackend\AxisEngine.OpenGLBackend.csproj" />
+    <ProjectReference Include="..\AxisEngine\AxisEngine.csproj" />
+  </ItemGroup>
+
+</Project>

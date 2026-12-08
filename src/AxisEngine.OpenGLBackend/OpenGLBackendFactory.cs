@@ -1,5 +1,4 @@
 ﻿using AxisEngine.Core.Application;
-using AxisEngine.Core.Assets.Abstractions;
 using AxisEngine.Core.Common;
 using AxisEngine.Core.Graphics;
 using AxisEngine.Core.Graphics.Abstractions;
@@ -52,7 +51,14 @@ namespace AxisEngine.OpenGLBackend
 
             return OpenGLTexture2D.Create(Guid.NewGuid(), bytes, 64, 64, true, false);
         }
-        
+
+        private static OpenGLTexture2D CreateTexture2DErrorPlaceholder()
+        {
+            var bytes = PlaceholderImages.Error();
+
+            return OpenGLTexture2D.Create(Guid.NewGuid(), bytes, 64, 64, true, false);
+        }
+
         private static int CompileStage(ShaderType type, string source)
         {
             int shader = GL.CreateShader(type);
@@ -91,19 +97,31 @@ namespace AxisEngine.OpenGLBackend
         private static OpenGLMaterial CreateMaterialPlaceholder()
         {
             var material = new OpenGLMaterial();
-            
+
             material.SetShader(RenderPass.Forward, CreateShaderPlaceholder());
             material.SetTexture("diffuse", CreateTexture2DPlaceholder());
 
             return material;
         }
-        
+
+        private static OpenGLMaterial CreateMaterialErrorPlaceholder()
+        {
+            var material = new OpenGLMaterial();
+
+            material.SetShader(RenderPass.Forward, CreateShaderPlaceholder());
+            material.SetTexture("diffuse", CreateTexture2DErrorPlaceholder());
+
+            return material;
+        }
+
         private void RegisterDefaultPlaceholders(IResourceManager resourceManager)
         {
-            resourceManager.SetPlaceholder(() => CreateQuadPlaceholder());
-            resourceManager.SetPlaceholder(() => CreateTexture2DPlaceholder());
-            resourceManager.SetPlaceholder(() => CreateShaderPlaceholder());
-            resourceManager.SetPlaceholder(() => CreateMaterialPlaceholder());
+            resourceManager.SetPlaceholder(PlaceholderKind.Loading, () => CreateQuadPlaceholder());
+            resourceManager.SetPlaceholder(PlaceholderKind.Loading, () => CreateTexture2DPlaceholder());
+            resourceManager.SetPlaceholder(PlaceholderKind.Loading, () => CreateShaderPlaceholder());
+            resourceManager.SetPlaceholder(PlaceholderKind.Loading, () => CreateMaterialPlaceholder());
+            resourceManager.SetPlaceholder(PlaceholderKind.Error, () => CreateTexture2DErrorPlaceholder());
+            resourceManager.SetPlaceholder(PlaceholderKind.Error, () => CreateMaterialErrorPlaceholder());
         }
 
         private void RegisterResourceCreators(IResourceLoadingQueue resourceLoadingQueue)

@@ -30,6 +30,8 @@ namespace AxisEngine.OpenGLBackend.Resources.Creators
                 new VertexBufferElement(1, 3, Vertex.SizeInByte, Vector3.SizeInByte),
                 new VertexBufferElement(2, 2, Vertex.SizeInByte, Vector3.SizeInByte * 2)));
 
+            mesh.AddSubMeshRange(data.SubMeshes);
+
             return mesh;
         }
     }
