@@ -11,6 +11,8 @@ namespace AxisEngine
 {
     public class Application : IApplication
     {
+        private readonly Input _input;
+
         protected readonly ApplicationOptions applicationOptions;
 
         protected readonly IWindow window;
@@ -41,6 +43,8 @@ namespace AxisEngine
             window = graphicsContext.Window;
             renderer = graphicsContext.Renderer;
             input = graphicsContext.Input;
+
+            _input = new Input(input);
         }
 
         public void Run() => window.Run();

@@ -74,7 +74,7 @@ namespace SundBox
 
             assetManager.LoadAllMetaData();
 
-            _updateSystems.Add(new CameraController(input));
+            _updateSystems.Add(new CameraController());
             _updateSystems.Add(new CameraSystem(renderer));
             _updateSystems.Add(new MeshRenderSystem(renderer));
 
