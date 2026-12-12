@@ -75,6 +75,11 @@
             return new Vector3(x, y, z);
         }
 
+        public static Vector3 Lerp(Vector3 a, Vector3 b, float amount)
+        {
+            return a + (b - a) * amount;
+        }
+
         public static Vector3 operator -(Vector3 vector)
             => new Vector3(-vector.X, -vector.Y, -vector.Z);
 

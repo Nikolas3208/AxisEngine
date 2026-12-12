@@ -11,16 +11,16 @@ namespace AxisEngine.OpenGLBackend
 
         public int Handle { get; }
 
-        public OpenGLUniformBuffer(UniformBufferPoint uniformBufferPoint)
+        public OpenGLUniformBuffer(int size, int binding)
         {
-            _size = Marshal.SizeOf<T>();
+            _size = size;
 
             Handle = GL.GenBuffer();
             GL.BindBuffer(BufferTarget.UniformBuffer, Handle);
             GL.BufferData(BufferTarget.UniformBuffer, _size, IntPtr.Zero, BufferUsageHint.DynamicDraw);
             GL.BindBuffer(BufferTarget.UniformBuffer, 0);
 
-            GL.BindBufferBase(BufferRangeTarget.UniformBuffer, (int)uniformBufferPoint, Handle);
+            GL.BindBufferBase(BufferRangeTarget.UniformBuffer, binding, Handle);
         }
 
         public void SetData(T data)

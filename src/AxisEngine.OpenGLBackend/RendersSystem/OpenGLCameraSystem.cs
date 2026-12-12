@@ -13,21 +13,22 @@ namespace AxisEngine.OpenGLBackend.RendersSystem
 
         public Type SupportedDrawCommand => typeof(CameraCommand);
 
-        public int Priority => 100;
+        public RenderPass SupportedPass { get; }
+
+        public int Priority => 1000;
 
         public OpenGLCameraSystem()
         {
-            _cameraUniformBuffer = new OpenGLUniformBuffer<CameraData>(UniformBufferPoint.Camera);
+            _cameraUniformBuffer = new OpenGLUniformBuffer<CameraData>(CameraData.SizeInByte, (int)UniformBufferPoint.Camera);
         }
 
-        public void Render(IReadOnlyList<IDrawCommand> drawCommands, IResourceManager gpuResourceManager)
+        public void Render(IRenderer renderer, IResourceManager gpuResourceManager)
         {
+            var drawCommands = renderer.GetDrawCommands<CameraCommand>();
+
             foreach(var cmd in drawCommands)
             {
-                if (cmd is not CameraCommand cameraCommand)
-                    continue;
-
-                _cameraUniformBuffer.SetData(new CameraData(cameraCommand.Projection, cameraCommand.View, cameraCommand.CameraPos));
+                _cameraUniformBuffer.SetData(new CameraData(cmd.Projection, cmd.View, cmd.CameraPos));
             }
         }
 

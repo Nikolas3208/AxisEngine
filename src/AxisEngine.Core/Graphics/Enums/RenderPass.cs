@@ -2,10 +2,11 @@
 {
     public enum RenderPass
     {
-        Depth,
-        Shadow,
-        Geometry,
-        Forward,
-        PostProcess
+        Depth = 1,
+        DirectionLight = 2,
+        Shadow = 3,
+        Geometry = 4,
+        Forward = 5,
+        PostProcess = 6
     }
 }

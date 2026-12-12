@@ -5,6 +5,7 @@ using AxisEngine.Core.Assets.Abstractions;
 using AxisEngine.Core.Common;
 using AxisEngine.Core.Graphics.Abstractions;
 using AxisEngine.Core.Graphics.Abstractions.Renderer;
+using AxisEngine.Core.Graphics.Events;
 using AxisEngine.Core.Resources;
 
 namespace AxisEngine
@@ -45,16 +46,49 @@ namespace AxisEngine
             input = graphicsContext.Input;
 
             _input = new Input(input);
+
+            window.OnLoad += OnLoad;
+            window.OnUpdate += OnUpdate;
+            window.OnRender += OnRender;
+            window.OnResize += OnResize;
+            window.OnClose += OnClose;
+
+        }
+
+        protected virtual void OnLoad()
+        {
+
+        }
+
+        protected virtual void OnUpdate(float dt)
+        {
+            Time.DeltaTime = dt;
+            Time.TotalTime += dt;
+        }
+
+        protected virtual void OnRender()
+        {
+
+        }
+
+        protected virtual void OnResize(EventArgsResize e)
+        {
+
+        }
+
+        protected virtual void OnClose()
+        {
+            Dispose();
         }
 
         public void Run() => window.Run();
 
         public virtual void Dispose()
         {
-            window.Dispose();
             renderer.Dispose();
-            assetManager.Dispose();
             resourceManager.Dispose();
+            assetManager.Dispose();
+            window.Dispose();
         }
     }
 }

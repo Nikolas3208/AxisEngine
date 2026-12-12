@@ -9,6 +9,9 @@ namespace AxisEngine.Core.ECS.Systems
     {
         private IRenderer _renderer;
 
+        public int Priority => 5000;
+
+
         public MeshRenderSystem(IRenderer renderer)
         {
             _renderer = renderer;   

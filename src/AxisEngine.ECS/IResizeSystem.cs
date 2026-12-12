@@ -2,6 +2,8 @@
 {
     public interface IResizeSystem
     {
-        void Resize(IEntityStore entityStore, int width, int height);
+        public int Priority { get; }
+
+        public  void Resize(IEntityStore entityStore, int width, int height);
     }
 }

@@ -4,6 +4,8 @@ namespace AxisEngine.Core.Graphics.Datas
 {
     public struct CameraData
     {
+        public const int SizeInByte = 144;
+
         public Matrix4 Projection { get; }
         public Matrix4 View { get; }
         public Vector3 CameraPos { get; }

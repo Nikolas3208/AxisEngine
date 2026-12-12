@@ -21,11 +21,33 @@
             B = color.B;
         }
 
+        public Color3(float value)
+        {
+            R = value;
+            G = value;
+            B = value;
+        }
+
         public Color3(float r, float g, float b)
         {
             R = r;
             G = g;
             B = b;
         }
+
+        public static Color3 operator -(Color3 color)
+            => new Color3(-color.R, -color.G, -color.B);
+
+        public static Color3 operator +(Color3 left, Color3 right)
+            => new Color3(left.R + right.R, left.G + right.G, left.B + right.B);
+
+        public static Color3 operator -(Color3 left, Color3 right)
+            => new Color3(left.R - right.R, left.G - right.G, left.B - right.B);
+
+        public static Color3 operator *(Color3 color, float scalar)
+            => new Color3(color.R * scalar, color.G * scalar, color.B * scalar);
+
+        public static Color3 operator /(Color3 color, float scalar)
+            => new Color3(color.R / scalar, color.G / scalar, color.B / scalar);
     }
 }

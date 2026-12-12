@@ -19,6 +19,8 @@ namespace AxisEngine.OpenGLBackend
         private void SetAllRenderSystem(IRenderer renderer)
         {
             renderer.RegisterRenderSystem(new OpenGLMeshRenderSystem());
+            renderer.RegisterRenderSystem(new OpenGLDirectionLightSystem());
+            renderer.RegisterRenderSystem(new OpenGLPointLightSystem());
             renderer.RegisterRenderSystem(new OpenGLCameraSystem());
         }
 
@@ -111,7 +113,7 @@ namespace AxisEngine.OpenGLBackend
             var material = new OpenGLMaterial();
 
             material.SetShader(RenderPass.Forward, CreateShaderPlaceholder());
-            material.SetTexture("diffuse", CreateTexture2DErrorPlaceholder());
+            material.SetTexture("diffuseMap", CreateTexture2DErrorPlaceholder());
 
             return material;
         }

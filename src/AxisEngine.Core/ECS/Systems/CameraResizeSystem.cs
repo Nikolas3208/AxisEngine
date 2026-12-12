@@ -5,6 +5,9 @@ namespace AxisEngine.Core.ECS.Systems
 {
     public class CameraResizeSystem : IResizeSystem
     {
+        public int Priority => 1000;
+
+
         public void Resize(IEntityStore entityStore, int width, int height)
         {
             var entities = entityStore.GetComponents<CameraComponent>();

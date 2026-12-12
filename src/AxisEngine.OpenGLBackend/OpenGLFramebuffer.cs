@@ -3,7 +3,7 @@ using OpenTK.Graphics.OpenGL4;
 
 namespace AxisEngine.OpenGLBackend
 {
-    internal class OpenGLFramebuffer : IFremebuffer
+    internal class OpenGLFramebuffer : IFramebuffer
     {
         public int Handle { get; }
 
@@ -18,6 +18,11 @@ namespace AxisEngine.OpenGLBackend
         public void Unbind()
         {
             GL.BindFramebuffer(FramebufferTarget.Framebuffer, 0);
+        }
+
+        public void Resize(int width, int height)
+        {
+            
         }
 
         public void Dispose()

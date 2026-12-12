@@ -1,13 +1,17 @@
-﻿using AxisEngine.Core.Resources;
+﻿using AxisEngine.Core.Graphics.Enums;
+using AxisEngine.Core.Resources;
 
 namespace AxisEngine.Core.Graphics.Abstractions.Renderer
 {
     public interface IRenderSystem : IDisposable
     {
-        Type SupportedDrawCommand { get; }
+        public Type SupportedDrawCommand { get; }
 
-        int Priority { get; }
+        public int Priority { get; }
 
-        void Render(IReadOnlyList<IDrawCommand> drawCommands, IResourceManager gpuResourceManager);
+        public RenderPass SupportedPass { get; }
+
+        //public void Render(IReadOnlyList<IDrawCommand> drawCommands, IResourceManager gpuResourceManager);
+        public void Render(IRenderer renderer, IResourceManager gpuResourceManager);
     }
 }

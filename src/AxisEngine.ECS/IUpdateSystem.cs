@@ -2,6 +2,8 @@
 {
     public interface IUpdateSystem
     {
-        void Update(IEntityStore entityStore);
+        public int Priority { get; }
+
+        public void Update(IEntityStore entityStore);
     }
 }

@@ -53,6 +53,8 @@ namespace AxisEngine.OpenGLBackend.Resources
 
             if (_shaders.TryGetValue(renderPass, out var shader))
             {
+                shader.Use();
+
                 int unit = 0;
                 foreach (var texture in _textures)
                 {
@@ -61,8 +63,6 @@ namespace AxisEngine.OpenGLBackend.Resources
 
                     unit++;
                 }
-                
-                shader.Use();
             }
         }
         public void Dispose()

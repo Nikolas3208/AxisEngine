@@ -5,16 +5,10 @@ namespace AxisEngine.Core.Common
     public class Input
     {
         private static IInput _input;
-        private static bool _isComplate;
 
-        public Input(IInput input)
+        internal Input(IInput input)
         {
-            if (!_isComplate)
-            {
-                _input = input;
-
-                _isComplate = true;
-            }
+            _input = input;
         }
 
         public static bool IsKeyDown(KeyCode key)

@@ -9,6 +9,9 @@ namespace AxisEngine.Core.ECS.Systems
     {
         private readonly IRenderer _renderer;
 
+        public int Priority => 1000;
+
+
         public CameraSystem(IRenderer renderer)
         {
             _renderer = renderer;

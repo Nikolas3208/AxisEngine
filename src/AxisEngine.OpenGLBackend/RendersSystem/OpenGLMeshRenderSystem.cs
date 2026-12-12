@@ -12,46 +12,44 @@ namespace AxisEngine.OpenGLBackend.RendersSystem
     {
         public Type SupportedDrawCommand => typeof(MeshRenderCommand);
 
+        public RenderPass SupportedPass => RenderPass.Forward;
+
         public int Priority => 5000;
 
-        public void Render(IReadOnlyList<IDrawCommand> drawCommands, IResourceManager resourceManager)
+        public void Render(IRenderer renderer, IResourceManager resourceManager)
         {
-            foreach(var drawCmd in drawCommands)
+            var drawCommands = renderer.GetDrawCommands<MeshRenderCommand>();
+
+            foreach (var drawCmd in drawCommands)
             {
-                if (drawCmd is not MeshRenderCommand meshCmd)
+                if (!resourceManager.TryGet<OpenGLMesh>(drawCmd.MeshId, out var mesh))
                     continue;
 
-                if(!resourceManager.TryGet<OpenGLMesh>(meshCmd.MeshId, out var mesh))
-                {
-                    continue;
-                }
-                //if(!resourceManager.TryGet<OpenGLMaterial>(meshCmd.MaterailId, out var material))
-                //{
-                //    continue;
-                //}
-
+                if (mesh is null)
+                    throw new Exception($"Mesh with id {drawCmd.MeshId} is null.");
 
                 foreach (var subMesh in mesh.SubMeshes)
                 {
-                    if (!meshCmd.Materials.TryGetValue(subMesh.MaterialName, out var materialId))
+                    if (!drawCmd.Materials.TryGetValue(subMesh.MaterialName, out var materialId))
                     {
                         materialId = Guid.Empty;
                     }
 
                     if (resourceManager.TryGet<OpenGLMaterial>(materialId, out var material))
                     {
+                        if (material is null)
+                            throw new Exception($"Material with id {materialId} is null.");
+
                         IShader shader = material.GetShader(RenderPass.Forward);
 
-                        shader.SetMatrix4("u_Model", meshCmd.Model);
 
-                        material.Use(RenderPass.Forward);
+                        material.Use(SupportedPass);
+                        shader.SetMatrix4("u_Model", drawCmd.Model);
                         mesh.Bind();
 
                         GL.DrawElements(PrimitiveType.Triangles, subMesh.IndexCount, DrawElementsType.UnsignedInt, (IntPtr)(subMesh.IndexStart * sizeof(uint)));
-                    }
-                    else
-                    {
-                        Console.WriteLine($"Material {subMesh.MaterialName} with id {materialId} not found.");
+
+                        mesh.Unbind();
                     }
                 }
             }

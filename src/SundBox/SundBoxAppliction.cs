@@ -3,7 +3,6 @@ using AxisEngine.Assets.Importers;
 using AxisEngine.Core.Application;
 using AxisEngine.Core.ECS.Components;
 using AxisEngine.Core.ECS.Systems;
-using AxisEngine.Core.Graphics;
 using AxisEngine.Core.Graphics.Events;
 using AxisEngine.ECS;
 using AxisEngine.Mathematics;
@@ -20,12 +19,6 @@ namespace SundBox
 
         public SundBoxAppliction(ApplicationOptions options) : base(options)
         {
-            window.OnLoad += Window_OnLoad;
-            window.OnUpdate += Window_OnUpdate;
-            window.OnRender += Window_OnRender;
-            window.OnResize += Window_OnResize;
-            window.OnClose += Window_OnClose;
-
             _entityStore = new EntityStore();
             _updateSystems = new List<IUpdateSystem>();
             _resizeSystems = new List<IResizeSystem>();
@@ -65,7 +58,17 @@ namespace SundBox
         private Guid _meshTestId = Guid.Parse("3c219e11-1535-4de6-bdc9-c6bb15696067");
         private Guid _meshSponze = Guid.Parse("f96b2ee8-5488-408b-833c-8a39a32bba2a");
 
-        private void Window_OnLoad()
+        private Guid _dirLight = Guid.NewGuid();
+        private Guid _pointLight = Guid.NewGuid();
+        private Guid _pointLight2 = Guid.NewGuid();
+
+        private Vector3 _pointLightPosition = new Vector3(485, 115, -220);
+        private Vector3 _pointLightPosition2 = new Vector3(485, 115, 145);
+
+        private FireParticles _fire1;
+        private FireParticles _fire2;
+
+        protected override void OnLoad()
         {
             assetLoadingQueue.RegisterAssetImporter(new ShaderImporter());
             assetLoadingQueue.RegisterAssetImporter(new Texture2DImporter());
@@ -76,6 +79,8 @@ namespace SundBox
 
             _updateSystems.Add(new CameraController());
             _updateSystems.Add(new CameraSystem(renderer));
+            _updateSystems.Add(new DirectionLightSystem(renderer));
+            _updateSystems.Add(new PointLightSystem(renderer));
             _updateSystems.Add(new MeshRenderSystem(renderer));
 
             _resizeSystems.Add(new CameraResizeSystem());
@@ -86,13 +91,18 @@ namespace SundBox
                 Position = new Vector3(0, 0, 3)
             });
             _entityStore.AddComponent(cameraEntity, new CameraComponent(1920f / 1080f));
-
-            _entityStore.Create(meshEntityId, out Entity meshEntity);
-            _entityStore.AddComponent(meshEntity, new Transform()
+            _entityStore.AddComponent(cameraEntity, new PointLight()
             {
-                Scale = new Vector3(1f)
+                Color = new Color3(0.5f),
+                Intesity = 4f,
+                Constant = 1f,
+                Linear = 0.0045f,
+                Quadratic = 0.000075f
             });
-            _entityStore.AddComponent(meshEntity, new MeshRender()
+
+            _entityStore.Create(meshEntityId, out Entity sponzaEntity);
+            _entityStore.AddComponent(sponzaEntity, new Transform());
+            _entityStore.AddComponent(sponzaEntity, new MeshRender()
             {
                 Mesh = _meshSponze,
                 Materials = new Dictionary<string, Guid>()
@@ -126,23 +136,150 @@ namespace SundBox
                 }
             });
 
+            _entityStore.Create(_pointLight, out Entity pointLight);
+            _entityStore.AddComponent(pointLight, new Transform()
+            {
+                Position = _pointLightPosition,
+                Rotation = new Vector3(Random.Shared.Next(-360, 360), 0, 0),
+                Scale = new Vector3(10)
+            });
+            _entityStore.AddComponent(pointLight, new MeshRender()
+            {
+                Mesh = _meshId,
+                Materials = new Dictionary<string, Guid>()
+                {
+                    ["CubeMaterial"] = Guid.Parse("b68dcf72-5f97-4ac8-b56a-0f3c771da6d6")
+                }
+
+            });
+            _entityStore.AddComponent(pointLight, new PointLight()
+            {
+                Color = new Color3(2.0f, 1.45f, 0.85f),
+                Intesity = 20f,
+                Constant = 1f,
+                Linear = 0.0015f,
+                Quadratic = 0.00001f
+            });
+
+            _entityStore.Create(_pointLight2, out Entity pointLight2);
+            _entityStore.AddComponent(pointLight2, new Transform()
+            {
+                Position = _pointLightPosition2,
+                Rotation = new Vector3(Random.Shared.Next(-360, 360), 0, 0),
+                Scale = new Vector3(10)
+            });
+            _entityStore.AddComponent(pointLight2, new MeshRender()
+            {
+                Mesh = _meshId,
+                Materials = new Dictionary<string, Guid>()
+                {
+                    ["CubeMaterial"] = Guid.Parse("b68dcf72-5f97-4ac8-b56a-0f3c771da6d6")
+                }
+
+            });
+            _entityStore.AddComponent(pointLight2, new PointLight()
+            {
+                Color = new Color3(2.0f, 1.45f, 0.85f),
+                Intesity = 20f,
+                Constant = 1f,
+                Linear = 0.0015f,
+                Quadratic = 0.00001f
+            });
+
+            var cubeMaterial = Guid.Parse("b68dcf72-5f97-4ac8-b56a-0f3c771da6d6");
+            _fire1 = new FireParticles(_entityStore, _pointLight, _meshId, cubeMaterial, 160);
+            _fire2 = new FireParticles(_entityStore, _pointLight2, _meshId, cubeMaterial, 160);
+
+            //_entityStore.Create(_dirLight, out Entity directionLight2);
+            //_entityStore.AddComponent(directionLight2, new Transform()
+            //{
+            //    Position = new Vector3(0, 100, 0),
+            //    Scale = new Vector3(10)
+            //});
+            //_entityStore.AddComponent(directionLight2, new MeshRender()
+            //{
+            //    Mesh = _meshId,
+            //    Materials = new Dictionary<string, Guid>()
+            //    {
+            //        ["CubeMaterial"] = Guid.Parse("b68dcf72-5f97-4ac8-b56a-0f3c771da6d6")
+            //    }
+
+            //});
+            //_entityStore.AddComponent(directionLight2, new DirectionLight()
+            //{
+            //    Ambient = new Color3(0.2f),
+            //    Diffuse = new Color3(0.5f),
+            //    Specular = new Color3(0.3f)
+            //});
+
             GL.Enable(EnableCap.DepthTest);
         }
 
-        public static float DeltaTime { get; private set; }
-
-        private void Window_OnUpdate(float dt)
+        private void Fire(Vector3 baseFirePos, float time, float speed, out Vector3 currentLightPos, out Color3 newColor)
         {
-            DeltaTime = dt;
+            float t = time * speed;
+
+            float noise1 = MathF.Sin(t * 7.3f);
+            float noise2 = MathF.Sin(t * 13.7f + 1.5f) * 0.5f;
+            float noise3 = MathF.Sin(t * 23.1f + 3.1f) * 0.25f;
+
+            float flicker = (noise1 + noise2 + noise3) / 1.75f;
+
+            // Позицию тоже считаем от замедленного времени t
+            Vector3 offset = new Vector3(
+                MathF.Sin(t * 11.0f) * 0.04f,
+                flicker * 0.05f,
+                MathF.Cos(t * 9.5f) * 0.04f
+            );
+
+            currentLightPos = baseFirePos + offset;
+
+            // 2. Интенсивность (например, колеблется от 0.85 до 1.15)
+            float intensity = 1.0f + flicker * 0.15f;
+
+            // 3. Сдвиг цвета от темно-оранжевого к яркому желто-оранжевому
+            Vector3 baseColor = new Vector3(1.0f, 0.45f, 0.1f);
+            Vector3 brightColor = new Vector3(1.0f, 0.75f, 0.3f);
+            float colorFactor = (flicker + 1.0f) * 0.5f; // переводим в [0 .. 1]
+            Vector3 currentColor = Vector3.Lerp(baseColor, brightColor, colorFactor) * intensity;
+
+            newColor = new Color3(currentColor.X, currentColor.Y, currentColor.Z);
+        }
+
+        protected override void OnUpdate(float dt)
+        {
+            base.OnUpdate(dt);
+
+            var transform = _entityStore.GetComponent<Transform>(_pointLight);
+            var pointLight = _entityStore.GetComponent<PointLight>(_pointLight);
+            var transform2 = _entityStore.GetComponent<Transform>(_pointLight2);
+            var pointLight2 = _entityStore.GetComponent<PointLight>(_pointLight2);
+
+
+            Fire(_pointLightPosition, Time.TotalTime, 0.47f, out var currentLightPos, out Color3 newColor);
+            Fire(_pointLightPosition2, Time.TotalTime, 0.35f, out var currentLightPos2, out Color3 newColor2);
+
+            transform.Position = currentLightPos;
+            pointLight.Color = newColor;
+
+            transform2.Position = currentLightPos2;
+            pointLight2.Color = newColor2;
+
+            _fire1.Update(dt);
+            _fire2.Update(dt);
 
             assetLoadingQueue.LoadAll();
             resourceLoadingQueue.LoadAll();
 
-            _updateSystems.ForEach(s => s.Update(_entityStore));
+            var sortedSystems = _updateSystems.OrderBy(s => s.Priority).ToList();
+
+            sortedSystems.ForEach(s => s.Update(_entityStore));
         }
 
-        private void Window_OnRender()
+        protected override void OnRender()
         {
+            base.OnRender();
+
             window.ClearBuffers(AxisEngine.Core.Graphics.ClearBufferMask.ColorBufferBit | AxisEngine.Core.Graphics.ClearBufferMask.DepthBufferBit);
 
             renderer.Render();
@@ -150,16 +287,18 @@ namespace SundBox
             window.SwapBuffers();
         }
 
-        private void Window_OnResize(EventArgsResize e)
+        protected override void OnResize(EventArgsResize e)
         {
+            base.OnResize(e);
+
             _resizeSystems.ForEach(s => s.Resize(_entityStore, e.Width, e.Height));
 
             renderer.Resize(e.Width, e.Height);
         }
 
-        private void Window_OnClose()
+        protected override void OnClose()
         {
-            Dispose();
+            base.OnClose();
         }
 
         public override void Dispose()

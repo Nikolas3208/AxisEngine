@@ -3,6 +3,8 @@
     public enum UniformBufferPoint
     {
         Camera = 1,
-        Light = 2
+        DirectionalLight = 2,
+        PointLight = 3,
+        SpotLight = 4
     }
 }

@@ -1,8 +1,8 @@
-﻿using AxisEngine.Core.Graphics.Abstractions;
+﻿using AxisEngine.Core.Graphics.Abstractions.Buffers;
 using AxisEngine.Core.Graphics.Abstractions.Renderer;
+using AxisEngine.Core.Graphics.Enums;
 using AxisEngine.Core.Resources;
 using OpenTK.Graphics.OpenGL4;
-using System.Resources;
 
 namespace AxisEngine.OpenGLBackend
 {
@@ -11,33 +11,77 @@ namespace AxisEngine.OpenGLBackend
         private readonly IResourceManager _resourceManager;
 
         private readonly Dictionary<Type, List<IDrawCommand>> _drawCommands;
-        private readonly List<IRenderSystem> _renderSystems;
+        private readonly Dictionary<RenderPass, List<IRenderSystem>> _renderSystems;
+        private readonly Dictionary<RenderPass, IFramebuffer> _drawBuffers;
+
+        private int _width;
+        private int _height;
 
         public OpenGLRenderer(IResourceManager resourceManager)
         {
             _resourceManager = resourceManager;
 
             _drawCommands = new Dictionary<Type, List<IDrawCommand>>();
-            _renderSystems = new List<IRenderSystem>();
+            _renderSystems = new Dictionary<RenderPass, List<IRenderSystem>>();
+            _drawBuffers = new Dictionary<RenderPass, IFramebuffer>();
         }
 
-        private IReadOnlyList<IDrawCommand> GetDrawCommands(Type type)
+        private List<IRenderSystem> GetOrCreateRenderSystemStore(RenderPass pass)
         {
-            return _drawCommands.TryGetValue(type, out var list)
-                ? list
-                : Array.Empty<IDrawCommand>();
+            if (_renderSystems.TryGetValue(pass, out var systems))
+                return systems;
+
+            systems = new List<IRenderSystem>();
+            _renderSystems.TryAdd(pass, systems);
+
+            return systems;
+        }
+
+        //private IFramebuffer CreateFramebuffer()
+        //{
+          //  var frameBuffer = new OpenGLFramebuffer(_width, _height);
+        //}
+
+        private void BeginFrame(RenderPass renderPass)
+        {
+
+        }
+
+        private void EndFrame(RenderPass renderPass)
+        {
+
+        }
+
+        private void ResizeFramebuffers(int width, int height)
+        {
+            foreach(var framebuffer in _drawBuffers)
+            {
+                framebuffer.Value.Resize(width, height);
+            }
+        }
+
+        public IReadOnlyList<T> GetDrawCommands<T>() where T : IDrawCommand
+        {
+            var type = typeof(T);
+
+            if (_drawCommands.TryGetValue(type, out var commands))
+                return commands.OfType<T>().ToList();
+
+            return new List<T>();
         }
 
         public void RegisterRenderSystem(IRenderSystem renderSystem)
         {
-            _renderSystems.Add(renderSystem);
+            var systems = GetOrCreateRenderSystemStore(renderSystem.SupportedPass);
+
+            systems.Add(renderSystem);
         }
 
         public void Add(IDrawCommand drawbleCmd)
         {
             var type = drawbleCmd.GetType();
 
-            if(_drawCommands.TryGetValue(type, out var drawCommands))
+            if (_drawCommands.TryGetValue(type, out var drawCommands))
             {
                 drawCommands.Add(drawbleCmd);
             }
@@ -46,23 +90,26 @@ namespace AxisEngine.OpenGLBackend
                 drawCommands = new List<IDrawCommand>();
                 drawCommands.Add(drawbleCmd);
 
-
                 _drawCommands.Add(type, drawCommands);
             }
         }
 
         public void Render()
         {
-            try
+            var sortedPass = _renderSystems.OrderBy(r => (int)r.Key);
+
+            foreach(var pass in sortedPass)
             {
-                foreach (var renderSystem in _renderSystems)
+                BeginFrame(pass.Key);
+
+                var sortedSystems = pass.Value.OrderBy(s => s.Priority);
+
+                foreach(var system in sortedSystems)
                 {
-                    renderSystem.Render(GetDrawCommands(renderSystem.SupportedDrawCommand), _resourceManager);
+                    system.Render(this, _resourceManager);
                 }
-            }
-            catch(Exception ex)
-            {
-                Console.WriteLine(ex.Message);
+
+                EndFrame(pass.Key);
             }
 
             _drawCommands.Clear();
@@ -70,6 +117,9 @@ namespace AxisEngine.OpenGLBackend
 
         public void Resize(int width, int height)
         {
+            _width = width;
+            _height = height;
+
             GL.Viewport(0, 0, width, height);
         }
 

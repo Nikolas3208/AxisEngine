@@ -5,7 +5,7 @@ namespace AxisEngine.Core.Graphics.Commands
 {
     public struct MeshRenderCommand : IDrawCommand
     {
-        public Guid MeshId { get; } 
+        public Guid MeshId { get; }
         public Dictionary<string, Guid> Materials { get; }
 
         public Matrix4 Model { get; }

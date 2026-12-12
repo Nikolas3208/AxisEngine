@@ -9,7 +9,6 @@
 
         public bool TryGet<T>(PlaceholderKind kind, out T? placeholder) where T : class, IResource
         {
-            // Если Error-плейсхолдера нет, откатываемся на Loading
             if (_items.TryGetValue((typeof(T), kind), out var lazy) ||
                 (kind == PlaceholderKind.Error && _items.TryGetValue((typeof(T), PlaceholderKind.Loading), out lazy)))
             {
