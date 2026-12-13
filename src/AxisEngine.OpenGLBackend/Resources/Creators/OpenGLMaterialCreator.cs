@@ -15,7 +15,7 @@ namespace AxisEngine.OpenGLBackend.Resources.Creators
 
             var material = new OpenGLMaterial(asset.Id);
 
-            foreach(var shaderDto in materialAsset.MaterialData.Shaders)
+            foreach (var shaderDto in materialAsset.MaterialData.Shaders ?? [])
             {
                 var renderPass = shaderDto.Key;
                 var shaderId = shaderDto.Value;

@@ -13,6 +13,7 @@ internal static partial class Program
     {
         TestScripts();
         TestMaterial();
+        if (args.Contains("--gl")) TestLighting();
         Console.WriteLine("All requested checks passed.");
     }
 

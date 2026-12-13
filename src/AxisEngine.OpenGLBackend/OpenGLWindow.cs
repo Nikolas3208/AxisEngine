@@ -1,4 +1,4 @@
-﻿using AxisEngine.Core.Graphics;
+using AxisEngine.Core.Graphics;
 using AxisEngine.Core.Graphics.Abstractions;
 using AxisEngine.Core.Graphics.Events;
 using AxisEngine.Mathematics;
@@ -21,13 +21,19 @@ namespace AxisEngine.OpenGLBackend
         {
             var nativeWindowSettings = new NativeWindowSettings()
             {
+                APIVersion = new Version(3, 3),
                 Title = options.Title,
                 ClientSize = new OpenTK.Mathematics.Vector2i(options.Width, options.Height)
             };
 
             _window = new GameWindow(GameWindowSettings.Default, nativeWindowSettings);
 
-            _window.Load += () => { OnLoad?.Invoke(); };
+            _window.Load += () =>
+            {
+                GL.Viewport(0, 0, _window.FramebufferSize.X, _window.FramebufferSize.Y);
+                OnLoad?.Invoke();
+            };
+            _window.FramebufferResize += e => GL.Viewport(0, 0, e.Width, e.Height);
             _window.UpdateFrame += (_) => { OnUpdate?.Invoke(); };
             _window.RenderFrame += (_) => { OnRender?.Invoke(); };
             _window.Resize += (e) => { OnResize?.Invoke(new EventArgsResize(new Vector2i(e.Width, e.Height))); };

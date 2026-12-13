@@ -9,6 +9,8 @@ public class OpenGLMaterial : IMaterial
     private readonly Dictionary<RenderPass, IShader> _shaders = new();
     private readonly Dictionary<string, UniformValue> _uniforms = new(StringComparer.Ordinal);
     public IReadOnlyDictionary<string, UniformValue> Uniforms => _uniforms;
+    internal bool UsesLighting => _shaders.TryGetValue(RenderPass.Forward, out var shader)
+        && shader.HasUniform("uLightCount");
     public Guid Id { get; set; }
 
     public OpenGLMaterial() : this(Guid.NewGuid()) { }

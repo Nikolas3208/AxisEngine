@@ -1,4 +1,5 @@
 using AxisEngine.ECS;
+using AxisEngine.Core.Graphics.Lighting;
 using System.Diagnostics;
 using AxisEngine.Assets;
 using AxisEngine.Core.Application;
@@ -45,6 +46,7 @@ namespace AxisEngine
             renderer = graphicsContext.Renderer;
             window.OnLoad += _clock.Start;
             window.OnUpdate += UpdateScripts;
+            window.OnRender += () => LightSystem.Submit(World, renderer);
         }
 
         private void UpdateScripts()
