@@ -1,4 +1,7 @@
-﻿namespace AxisEngine.Mathematics
+﻿using System.Diagnostics;
+using static System.Net.Mime.MediaTypeNames;
+
+namespace AxisEngine.Mathematics
 {
     public struct Vector3
     {
@@ -73,6 +76,20 @@
             float z = left.X * right.Y - left.Y * right.X;
 
             return new Vector3(x, y, z);
+        }
+
+        public static Vector3 CreateDirection(Vector3 vector)
+        {
+            Vector3 result = Vector3.Zero;
+
+            float pitch = MathHelp.DegreesToRadians(vector.X);
+            float yaw = MathHelp.DegreesToRadians(vector.Y);
+
+            result.X = MathF.Cos(pitch) * MathF.Cos(yaw);
+            result.Y = MathF.Sin(pitch);
+            result.Z = MathF.Cos(pitch) * MathF.Sin(yaw);
+
+            return result;
         }
 
         public static Vector3 Lerp(Vector3 a, Vector3 b, float amount)

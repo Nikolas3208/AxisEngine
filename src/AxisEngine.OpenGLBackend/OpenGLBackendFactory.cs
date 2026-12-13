@@ -21,6 +21,7 @@ namespace AxisEngine.OpenGLBackend
             renderer.RegisterRenderSystem(new OpenGLMeshRenderSystem());
             renderer.RegisterRenderSystem(new OpenGLDirectionLightSystem());
             renderer.RegisterRenderSystem(new OpenGLPointLightSystem());
+            renderer.RegisterRenderSystem(new OpenGLSpotLightSystem());
             renderer.RegisterRenderSystem(new OpenGLCameraSystem());
         }
 

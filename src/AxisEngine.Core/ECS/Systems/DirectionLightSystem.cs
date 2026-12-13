@@ -17,20 +17,6 @@ namespace AxisEngine.Core.ECS.Systems
             _renderer = renderer;
         }
 
-        private static Vector3 RotationToDirection(Vector3 rotationDegrees)
-        {
-            float pitch = MathHelp.DegreesToRadians(rotationDegrees.X);
-            float yaw = MathHelp.DegreesToRadians(rotationDegrees.Y);
-
-            float cp = MathF.Cos(pitch), sp = MathF.Sin(pitch);
-            float cy = MathF.Cos(yaw), sy = MathF.Sin(yaw);
-
-            return new Vector3(
-                -cp * sy,
-                 sp,
-                -cp * cy);
-        }
-
         public void Update(IEntityStore entityStore)
         {
             var entities = entityStore.GetComponents<Transform, DirectionLight>();
@@ -40,7 +26,7 @@ namespace AxisEngine.Core.ECS.Systems
                 var transform = entityStore.GetComponent<Transform>(entity);
                 var directionLight = entityStore.GetComponent<DirectionLight>(entity);
 
-                var direction = RotationToDirection(transform.Rotation);
+                var direction = Vector3.CreateDirection(transform.Rotation);
 
                 _renderer.Add(new DirectionLightCommand(direction, directionLight.Color * directionLight.Intensity));
             }

@@ -8,9 +8,7 @@ namespace AxisEngine.Core.Graphics.Commands
         public Vector3 Position { get; }
         public Vector3 Direction { get; }
 
-        public Color3 Diffuse { get; }
-        public Color3 Ambient { get; }
-        public Color3 Specular { get; }
+        public Color3 Color { get; }
 
         public float Constant { get; }
         public float Linear { get; }
@@ -19,14 +17,12 @@ namespace AxisEngine.Core.Graphics.Commands
         public float CutOff { get; }
         public float OuterCutOff { get; }
 
-        public SpotLightCommand(Vector3 position, Vector3 direction, Color3 diffuse, Color3 ambient, Color3 specular, float constant, float linear, float quadratic, float cutOff, float outerCutOff)
+        public SpotLightCommand(Vector3 position, Vector3 direction, Color3 color, float constant, float linear, float quadratic, float cutOff, float outerCutOff)
         {
             Position = position;
             Direction = direction;
 
-            Diffuse = diffuse;
-            Ambient = ambient;
-            Specular = specular;
+            Color = color;
 
             Constant = constant;
             Linear = linear;

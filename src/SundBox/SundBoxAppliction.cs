@@ -81,6 +81,7 @@ namespace SundBox
             _updateSystems.Add(new CameraSystem(renderer));
             _updateSystems.Add(new DirectionLightSystem(renderer));
             _updateSystems.Add(new PointLightSystem(renderer));
+            _updateSystems.Add(new SpotLightSystem(renderer));
             _updateSystems.Add(new MeshRenderSystem(renderer));
 
             _resizeSystems.Add(new CameraResizeSystem());
@@ -91,13 +92,15 @@ namespace SundBox
                 Position = new Vector3(0, 0, 3)
             });
             _entityStore.AddComponent(cameraEntity, new CameraComponent(1920f / 1080f));
-            _entityStore.AddComponent(cameraEntity, new PointLight()
+            _entityStore.AddComponent(cameraEntity, new SpotLight()
             {
-                Color = new Color3(0.5f),
-                Intesity = 4f,
+                Color = new Color3(1f),
+                Intesity = 5f,
                 Constant = 1f,
                 Linear = 0.0045f,
-                Quadratic = 0.000075f
+                Quadratic = 0.000075f,
+                CutOff = MathF.Cos(MathHelp.DegreesToRadians(10.5f)),
+                OuterCutOff = MathF.Cos(MathHelp.DegreesToRadians(45.5f))
             });
 
             _entityStore.Create(meshEntityId, out Entity sponzaEntity);
