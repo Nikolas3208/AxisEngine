@@ -1,4 +1,4 @@
-﻿using AxisEngine.Core.Assets.Abstractions;
+using AxisEngine.Core.Assets.Abstractions;
 using AxisEngine.Core.Graphics.Assets;
 using AxisEngine.Core.Resources;
 
@@ -20,9 +20,13 @@ namespace AxisEngine.OpenGLBackend.Resources.Creators
                 var renderPass = shaderDto.Key;
                 var shaderId = shaderDto.Value;
 
-                if (resourceManager.TryGet(shaderId, out OpenGLShader? shader))
+                if (resourceManager.TryGet(shaderId, out OpenGLShader? shader) && shader != null)
                     material.SetShader(renderPass, shader);
             }
+
+            if (materialAsset.MaterialData.Uniforms is { } uniforms)
+                foreach (var (name, value) in uniforms)
+                    material.SetUniform(name, value);
 
             return material;
         }

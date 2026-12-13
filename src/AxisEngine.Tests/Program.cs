@@ -12,6 +12,7 @@ internal static partial class Program
     private static void Main(string[] args)
     {
         TestScripts();
+        TestMaterial();
         Console.WriteLine("All requested checks passed.");
     }
 
