@@ -1,4 +1,6 @@
-﻿using AxisEngine.Assets;
+using AxisEngine.ECS;
+using System.Diagnostics;
+using AxisEngine.Assets;
 using AxisEngine.Core.Application;
 using AxisEngine.Core.Application.Abstractions;
 using AxisEngine.Core.Assets.Abstractions;
@@ -11,6 +13,9 @@ namespace AxisEngine
     public class Application : IApplication
     {
         protected readonly ApplicationOptions applicationOptions;
+        protected World World { get; } = new();
+        private readonly Stopwatch _clock = new();
+        private bool _disposed;
 
         protected readonly IWindow window;
         protected readonly IRenderer renderer;
@@ -38,16 +43,28 @@ namespace AxisEngine
 
             window = graphicsContext.Window;
             renderer = graphicsContext.Renderer;
+            window.OnLoad += _clock.Start;
+            window.OnUpdate += UpdateScripts;
+        }
+
+        private void UpdateScripts()
+        {
+            float deltaTime = (float)_clock.Elapsed.TotalSeconds;
+            _clock.Restart();
+            World.Update(deltaTime);
         }
 
         public void Run() => window.Run();
 
         public virtual void Dispose()
         {
-            window.Dispose();
+            if (_disposed) return;
+            _disposed = true;
+            World.Dispose();
             renderer.Dispose();
             assetManager.Dispose();
             resourceManager.Dispose();
+            window.Dispose();
         }
     }
 }
