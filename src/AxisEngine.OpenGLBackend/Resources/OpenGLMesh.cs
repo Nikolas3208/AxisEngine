@@ -1,4 +1,4 @@
-﻿using AxisEngine.Core.Common;
+using AxisEngine.Core.Common;
 using AxisEngine.Core.Graphics;
 using AxisEngine.Core.Graphics.Abstractions.Buffers;
 using AxisEngine.Core.Graphics.Abstractions.Resources;
@@ -13,6 +13,8 @@ namespace AxisEngine.OpenGLBackend.Resources
         private OpenGLIndexBuffer? _indexBuffer;
         private List<IVertexBuffer> _vertexBuffers;
 
+        internal bool OwnsBuffers { get; init; }
+        private bool _disposed;
         public Guid Id { get; set; }
         public bool IsComplate { get; set; }
 
@@ -93,6 +95,14 @@ namespace AxisEngine.OpenGLBackend.Resources
 
         public void Dispose()
         {
+            if (_disposed) return;
+            _disposed = true;
+            if (OwnsBuffers)
+            {
+                Bind();
+                _indexBuffer?.Dispose();
+                foreach (var buffer in _vertexBuffers) buffer.Dispose();
+            }
             if(Handle != 0)
             {
                 GL.BindVertexArray(0);

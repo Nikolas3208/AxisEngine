@@ -1,8 +1,5 @@
-﻿using AxisEngine.Core.Graphics.Abstractions;
 using AxisEngine.Core.Graphics.Abstractions.Renderer;
 using AxisEngine.Core.Resources;
-using OpenTK.Graphics.OpenGL4;
-using System.Resources;
 
 namespace AxisEngine.OpenGLBackend
 {
@@ -53,8 +50,6 @@ namespace AxisEngine.OpenGLBackend
 
         public void Render()
         {
-            GL.Viewport(0, 0, 800, 600);
-
             try
             {
                 foreach (var renderSystem in _renderSystems)
@@ -62,17 +57,16 @@ namespace AxisEngine.OpenGLBackend
                     renderSystem.Render(GetDrawCommands(renderSystem.SupportedDrawCommand), _resourceManager);
                 }
             }
-            catch(Exception ex)
+            finally
             {
-                Console.WriteLine(ex.Message);
+                _drawCommands.Clear();
             }
-
-            _drawCommands.Clear();
         }
 
         public void Dispose()
         {
             _drawCommands.Clear();
+            foreach (var system in _renderSystems) system.Dispose();
             _renderSystems.Clear();
         }
     }

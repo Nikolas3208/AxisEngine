@@ -1,5 +1,4 @@
-﻿using AxisEngine.Core.Application;
-using AxisEngine.Core.Assets.Abstractions;
+using AxisEngine.Core.Application;
 using AxisEngine.Core.Common;
 using AxisEngine.Core.Graphics;
 using AxisEngine.Core.Graphics.Abstractions;
@@ -14,20 +13,22 @@ namespace AxisEngine.OpenGLBackend
 {
     public class OpenGLBackendFactory : IGraphicsBackendFactory
     {
-        private void SetAllRenderSystem(IRenderer renderer)
+        public static void RegisterRenderSystems(IRenderer renderer)
         {
-            renderer.RegisterRenderSystem(new OpenGLMeshRenderSystem());
+            var lights = new OpenGLLightRenderSystem();
+            renderer.RegisterRenderSystem(lights);
+            renderer.RegisterRenderSystem(new OpenGLMeshRenderSystem(lights));
         }
 
-        private static OpenGLMesh CreateQuadPlaceholder()
+        public static OpenGLMesh CreateQuad()
+            => CreateMesh(PlaceholderGeometry.QuadVertices(), PlaceholderGeometry.QuadIndices());
+
+        public static OpenGLMesh CreateMesh(Vertex[] vertices, uint[] indices)
         {
-            var mesh = new OpenGLMesh { Id = Guid.Empty };
-
-            Vertex[] vertices = PlaceholderGeometry.QuadVertices();
-            uint[] indices = PlaceholderGeometry.QuadIndices();
-
-            var vbo = new OpenGLVertexBuffer(vertices);   // подгони конструктор
-            var ibo = new OpenGLIndexBuffer(indices);     // подгони конструктор
+            var mesh = new OpenGLMesh { OwnsBuffers = true };
+            mesh.Bind();
+            var vbo = new OpenGLVertexBuffer(vertices);
+            var ibo = new OpenGLIndexBuffer(indices);
 
             var layout = new VertexBufferLayout(
                 new VertexBufferElement(0, 3, Vertex.SizeInByte, 0),
@@ -44,7 +45,12 @@ namespace AxisEngine.OpenGLBackend
 
         private void RegisterDefaultPlaceholders(IResourceManager resourceManager)
         {
-            resourceManager.SetPlaceholder(() => CreateQuadPlaceholder());
+            resourceManager.SetPlaceholder(() =>
+            {
+                var mesh = CreateQuad();
+                mesh.Id = Guid.Empty;
+                return mesh;
+            });
         }
 
         public GraphicsContext Create(ApplicationOptions options, IResourceManager resourceManager)
@@ -52,8 +58,8 @@ namespace AxisEngine.OpenGLBackend
             IWindow window = new OpenGLWindow(options.WindowOptions);
             IRenderer renderer = new OpenGLRenderer(resourceManager);
 
-            SetAllRenderSystem(renderer);
-            RegisterDefaultPlaceholders(resourceManager); // раньше метод нигде не вызывался
+            RegisterRenderSystems(renderer);
+            RegisterDefaultPlaceholders(resourceManager);
 
             return new GraphicsContext(window, renderer);
         }

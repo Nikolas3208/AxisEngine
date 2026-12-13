@@ -1,4 +1,4 @@
-﻿namespace AxisEngine.Core.Resources
+namespace AxisEngine.Core.Resources
 {
     public sealed class PlaceholderRegistry : IDisposable
     {
@@ -23,6 +23,8 @@
 
         public void Dispose()
         {
+            foreach (var item in _items.Values)
+                if (item.IsValueCreated) item.Value.Dispose();
             _items.Clear();
         }
     }

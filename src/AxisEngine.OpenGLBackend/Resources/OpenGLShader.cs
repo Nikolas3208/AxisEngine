@@ -1,4 +1,4 @@
-﻿using AxisEngine.Core.Graphics.Abstractions.Resources;
+using AxisEngine.Core.Graphics.Abstractions.Resources;
 using AxisEngine.Mathematics;
 using OpenTK.Graphics.OpenGL4;
 
@@ -82,6 +82,13 @@ namespace AxisEngine.OpenGLBackend.Resources
         {
             if (TryGetUniform(name, out int location))
                 GL.Uniform4(location, value.X, value.Y, value.Z, value.W);
+        }
+
+        public void SetMatrix4(string name, System.Numerics.Matrix4x4 matrix)
+        {
+            // System.Numerics uses row vectors. GL reads the same storage column-major.
+            if (TryGetUniform(name, out int location))
+                GL.UniformMatrix4(location, 1, false, ref matrix.M11);
         }
 
         public void Use()

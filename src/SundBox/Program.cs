@@ -1,15 +1,16 @@
-﻿using AxisEngine.Core.Application;
+using AxisEngine.Core.Application;
 using AxisEngine.Core.Application.Abstractions;
 
 namespace SundBox
 {
     public class Program
     {
-        public static void Main()
+        public static void Main(string[] args)
         {
-            IApplication app = new SundBoxAppliction(new ApplicationOptions());
+            using IApplication app = args.Contains("--lighting") || !Directory.Exists("Assets")
+                ? new LightingDemo()
+                : new SundBoxAppliction(new ApplicationOptions());
             app.Run();
         }
     }
 }
-

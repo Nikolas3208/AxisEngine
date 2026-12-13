@@ -1,4 +1,4 @@
-﻿using AxisEngine.Core.Assets.Abstractions;
+using AxisEngine.Core.Assets.Abstractions;
 using AxisEngine.Core.Graphics.Enums;
 using System.Text.Json.Serialization;
 
@@ -11,6 +11,9 @@ namespace AxisEngine.Core.Graphics.Assets
 
         [JsonPropertyName("textures")]
         public Dictionary<string, Guid> Textures { get; init; }
+
+        [JsonPropertyName("uniforms")]
+        public Dictionary<string, UniformValue>? Uniforms { get; init; }
 
         [JsonPropertyName("dependences")]
         public Guid[] Dependences { get; init; }
