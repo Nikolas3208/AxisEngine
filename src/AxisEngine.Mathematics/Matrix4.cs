@@ -78,17 +78,17 @@ namespace AxisEngine.Mathematics
         public static Matrix4 CreateRotationY(float angle)
         {
             return new Matrix4(
-                MathF.Cos(angle), 0, MathF.Sin(angle), 0,
+                MathF.Cos(angle), 0, -MathF.Sin(angle), 0,
                 0, 1, 0, 0,
-                -MathF.Sin(angle), 0, MathF.Cos(angle), 0,
+                MathF.Sin(angle), 0, MathF.Cos(angle), 0,
                 0, 0, 0, 1);
         }
 
         public static Matrix4 CreateRotationZ(float angle)
         {
             return new Matrix4(
-                MathF.Cos(angle), -MathF.Sin(angle), 0, 0,
-                MathF.Sin(angle), MathF.Cos(angle), 0, 0,
+                MathF.Cos(angle), MathF.Sin(angle), 0, 0,
+                -MathF.Sin(angle), MathF.Cos(angle), 0, 0,
                 0, 0, 1, 0,
                 0, 0, 0, 1);
         }
@@ -185,10 +185,30 @@ namespace AxisEngine.Mathematics
                 0, 0, depthOffset, 0);
         }
 
+        public static Matrix4 CreateOrthographic(float width, float height, float depthNear, float depthFar)
+        {
+            CreateOrthographicOffCenter((0f - width) / 2f, width / 2f, (0f - height) / 2f, height / 2f, depthNear, depthFar, out var result);
+            return result;
+        }
+
+        public static void CreateOrthographicOffCenter(float left, float right, float bottom, float top, float depthNear, float depthFar, out Matrix4 result)
+        {
+            result = Identity;
+            float num = 1f / (right - left);
+            float num2 = 1f / (top - bottom);
+            float num3 = 1f / (depthFar - depthNear);
+            result.Row1.X = 2f * num;
+            result.Row2.Y = 2f * num2;
+            result.Row3.Z = -2f * num3;
+            result.Row4.X = (0f - (right + left)) * num;
+            result.Row4.Y = (0f - (top + bottom)) * num2;
+            result.Row4.Z = (0f - (depthFar + depthNear)) * num3;
+        }
+
         public static Matrix4 LookAt(Vector3 eye, Vector3 target, Vector3 upInput)
         {
             Vector3 forward = Vector3.Normalize(eye - target);
-            Vector3 right = Vector3.Cross(upInput, forward);
+            Vector3 right = Vector3.Normalize(Vector3.Cross(upInput, forward));
             Vector3 up = Vector3.Cross(forward, right);
 
             Vector3 t = new Vector3(

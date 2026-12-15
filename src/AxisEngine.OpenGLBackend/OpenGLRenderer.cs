@@ -10,9 +10,11 @@ namespace AxisEngine.OpenGLBackend
     {
         private readonly IResourceManager _resourceManager;
 
+        private OpenGLFrameBuffer _frameBuffer;
+
         private readonly Dictionary<Type, List<IDrawCommand>> _drawCommands;
         private readonly Dictionary<RenderPass, List<IRenderSystem>> _renderSystems;
-        private readonly Dictionary<RenderPass, IFramebuffer> _drawBuffers;
+        private readonly Dictionary<RenderPass, IFrameBuffer> _drawBuffers;
 
         private int _width;
         private int _height;
@@ -23,7 +25,19 @@ namespace AxisEngine.OpenGLBackend
 
             _drawCommands = new Dictionary<Type, List<IDrawCommand>>();
             _renderSystems = new Dictionary<RenderPass, List<IRenderSystem>>();
-            _drawBuffers = new Dictionary<RenderPass, IFramebuffer>();
+            _drawBuffers = new Dictionary<RenderPass, IFrameBuffer>();
+
+            _frameBuffer = new OpenGLFrameBuffer();
+
+            _frameBuffer.SetSpecification(new Core.Graphics.FrameBufferSpec(Core.Graphics.FrameBufferTarget.FrameBuffer,
+                1920,
+                1080,
+                new Core.Graphics.FrameBufferAttachmentSpec(
+                    Core.Graphics.TextureTarget.Texture2D,
+                    Core.Graphics.PixelInternalFormat.Depth,
+                    Core.Graphics.PixelFormat.Depth,
+                    Core.Graphics.PixelType.Float,
+                    Core.Graphics.FrameBufferAttachment.DepthAttachment)));
         }
 
         private List<IRenderSystem> GetOrCreateRenderSystemStore(RenderPass pass)
@@ -37,18 +51,26 @@ namespace AxisEngine.OpenGLBackend
             return systems;
         }
 
-        //private IFramebuffer CreateFramebuffer()
-        //{
-          //  var frameBuffer = new OpenGLFramebuffer(_width, _height);
-        //}
+        private bool bind = false;
 
         private void BeginFrame(RenderPass renderPass)
         {
-
+            if (renderPass.Equals(RenderPass.Shadow) && !bind)
+            {
+                _frameBuffer.Bind();
+                _frameBuffer.Clear();
+                bind = true;
+            }
         }
 
         private void EndFrame(RenderPass renderPass)
         {
+            if (renderPass.Equals(RenderPass.Shadow))
+            {
+                _frameBuffer.Unbind(1920, 1080);
+
+                bind = false;
+            }
 
         }
 
@@ -101,6 +123,9 @@ namespace AxisEngine.OpenGLBackend
             foreach(var pass in sortedPass)
             {
                 BeginFrame(pass.Key);
+
+                if (!pass.Key.Equals(RenderPass.Shadow))
+                    _frameBuffer.Use(10);
 
                 var sortedSystems = pass.Value.OrderBy(s => s.Priority);
 

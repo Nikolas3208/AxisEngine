@@ -23,6 +23,7 @@ namespace AxisEngine.OpenGLBackend
             renderer.RegisterRenderSystem(new OpenGLPointLightSystem());
             renderer.RegisterRenderSystem(new OpenGLSpotLightSystem());
             renderer.RegisterRenderSystem(new OpenGLCameraSystem());
+            renderer.RegisterRenderSystem(new OpenGLShadowMapSystem());
         }
 
         #region Placeholder

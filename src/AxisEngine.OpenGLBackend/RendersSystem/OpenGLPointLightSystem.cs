@@ -20,7 +20,7 @@ namespace AxisEngine.OpenGLBackend.RendersSystem
 
         public Type SupportedDrawCommand => typeof(DirectionLightCommand);
 
-        public RenderPass SupportedPass => RenderPass.DirectionLight;
+        public RenderPass SupportedPass => RenderPass.Light;
 
         public int Priority => 2000;
 

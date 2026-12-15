@@ -1,5 +1,4 @@
-﻿using AxisEngine.Core.Graphics.Abstractions;
-using AxisEngine.ECS;
+﻿using AxisEngine.ECS;
 using AxisEngine.Mathematics;
 
 namespace AxisEngine.Core.ECS.Components

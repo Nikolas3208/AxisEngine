@@ -47,6 +47,7 @@ namespace AxisEngine.OpenGLBackend.Resources
 
         public void Use(RenderPass renderPass)
         {
+            GL.Enable(EnableCap.DepthTest);
             GL.Enable(EnableCap.CullFace);
             GL.CullFace(TriangleFace.Back);
             GL.FrontFace(FrontFaceDirection.Ccw);
@@ -63,6 +64,8 @@ namespace AxisEngine.OpenGLBackend.Resources
 
                     unit++;
                 }
+
+                shader.SetInt($"u_ShadowMap", 10);
             }
         }
         public void Dispose()

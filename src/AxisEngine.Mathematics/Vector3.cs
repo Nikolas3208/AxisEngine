@@ -1,7 +1,4 @@
-﻿using System.Diagnostics;
-using static System.Net.Mime.MediaTypeNames;
-
-namespace AxisEngine.Mathematics
+﻿namespace AxisEngine.Mathematics
 {
     public struct Vector3
     {

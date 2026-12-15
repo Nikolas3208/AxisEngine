@@ -1,6 +1,6 @@
 ﻿namespace AxisEngine.Core.Graphics.Abstractions.Buffers
 {
-    public interface IFramebuffer : IBuffer
+    public interface IFrameBuffer : IBuffer
     {
         public int Width { get; }
         public int Height { get; }

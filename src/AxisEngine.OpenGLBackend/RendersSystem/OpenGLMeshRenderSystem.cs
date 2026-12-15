@@ -45,7 +45,8 @@ namespace AxisEngine.OpenGLBackend.RendersSystem
 
                         material.Use(SupportedPass);
                         shader.SetMatrix4("u_Model", drawCmd.Model);
-                        mesh.Bind();
+                        shader.SetMatrix4("u_LightSpaceMatrix", OpenGLShadowMapSystem.LightSpaceMatrix);
+                        mesh.Bind();    
 
                         GL.DrawElements(PrimitiveType.Triangles, subMesh.IndexCount, DrawElementsType.UnsignedInt, (IntPtr)(subMesh.IndexStart * sizeof(uint)));
 
