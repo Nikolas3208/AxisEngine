@@ -10,7 +10,7 @@ namespace AxisEngine.OpenGLBackend
     {
         private readonly IResourceManager _resourceManager;
 
-        private OpenGLFrameBuffer _frameBuffer;
+        private IFrameBuffer _frameBuffer;
 
         private readonly Dictionary<Type, List<IDrawCommand>> _drawCommands;
         private readonly Dictionary<RenderPass, List<IRenderSystem>> _renderSystems;
@@ -30,9 +30,10 @@ namespace AxisEngine.OpenGLBackend
             _frameBuffer = new OpenGLFrameBuffer();
 
             _frameBuffer.SetSpecification(new Core.Graphics.FrameBufferSpec(Core.Graphics.FrameBufferTarget.FrameBuffer,
-                1920,
-                1080,
+                4096,
+                4096,
                 new Core.Graphics.FrameBufferAttachmentSpec(
+                    "ShadowMap",
                     Core.Graphics.TextureTarget.Texture2D,
                     Core.Graphics.PixelInternalFormat.Depth,
                     Core.Graphics.PixelFormat.Depth,
@@ -58,7 +59,6 @@ namespace AxisEngine.OpenGLBackend
             if (renderPass.Equals(RenderPass.Shadow) && !bind)
             {
                 _frameBuffer.Bind();
-                _frameBuffer.Clear();
                 bind = true;
             }
         }
@@ -67,8 +67,7 @@ namespace AxisEngine.OpenGLBackend
         {
             if (renderPass.Equals(RenderPass.Shadow))
             {
-                _frameBuffer.Unbind(1920, 1080);
-
+                _frameBuffer.Unbind(_width, _height);
                 bind = false;
             }
 
@@ -125,7 +124,7 @@ namespace AxisEngine.OpenGLBackend
                 BeginFrame(pass.Key);
 
                 if (!pass.Key.Equals(RenderPass.Shadow))
-                    _frameBuffer.Use(10);
+                    _frameBuffer.Use("ShadowMap", 10);
 
                 var sortedSystems = pass.Value.OrderBy(s => s.Priority);
 

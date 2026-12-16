@@ -27,13 +27,13 @@ namespace AxisEngine.OpenGLBackend.RendersSystem
 
         private static Matrix4 SpaceMatrix(Vector3 direction)
         {
-            var center = new Vector3(0, 0, 0);   // примерно центр Sponza, подберите
+            var center = new Vector3(0, 600, 0);
             var radius = 1000f;
 
             var dir = Vector3.Normalize(direction);
-            var eye = center - dir* 10 ;
+            var eye = center - dir;
             var view = Matrix4.LookAt(eye, center, Vector3.UnitY);
-            var projection = Matrix4.CreateOrthographic(8192, 8192, 1f, 10000);
+            var projection = Matrix4.CreateOrthographic(4096, 4096, 1f, 10000);
 
             return view * projection;
         }

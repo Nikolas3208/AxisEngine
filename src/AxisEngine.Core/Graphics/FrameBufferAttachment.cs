@@ -66,10 +66,18 @@
 
             FrameBufferAttachmentSpecs = frameBufferAttachmentSpecs;
         }
+
+        public void Resize(int width, int height)
+        {
+            Width = width;
+            Height = height;
+        }
     }
 
     public struct FrameBufferAttachmentSpec
     {
+        public string Name { get; }
+
         public TextureTarget TextureTarget { get; }
         public PixelInternalFormat PixelInternalFormat { get; }
         public PixelFormat PixelFormat { get; }
@@ -77,8 +85,10 @@
 
         public FrameBufferAttachment FrameBufferAttachment { get; }
 
-        public FrameBufferAttachmentSpec(TextureTarget textureTarget, PixelInternalFormat pixelInternalFormat, PixelFormat pixelFormat, PixelType pixelType, FrameBufferAttachment frameBufferAttachment)
+        public FrameBufferAttachmentSpec(string name, TextureTarget textureTarget, PixelInternalFormat pixelInternalFormat, PixelFormat pixelFormat, PixelType pixelType, FrameBufferAttachment frameBufferAttachment)
         {
+            Name = name;
+
             TextureTarget = textureTarget;
 
             PixelInternalFormat = pixelInternalFormat;

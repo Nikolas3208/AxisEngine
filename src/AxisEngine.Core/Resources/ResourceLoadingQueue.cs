@@ -12,7 +12,7 @@ namespace AxisEngine.Core.Resources
         private readonly IAssetManager _assets;
 
         private readonly Queue<IAsset> _input = new();
-        private readonly Stack<IAsset> _stack = new();   // текущая цепочка зависимостей
+        private readonly Stack<IAsset> _stack = new();  
         private readonly HashSet<Guid> _inStack = new();
 
         public ResourceLoadingQueue(IResourceManager resourceManager, IAssetManager assets)
@@ -67,7 +67,7 @@ namespace AxisEngine.Core.Resources
 
                 var resource = GetResourceCreator(asset.GetType()).Create(asset, _resourceManager);
                 _resourceManager.RegisterResource(resource.Id, resource);
-                Console.WriteLine($"Load Resource {resource.Id}.");
+                Console.WriteLine($"Load Resource {resource.GetType().Name} {resource.Id}.");
                 Pop();
                 created++;
             }

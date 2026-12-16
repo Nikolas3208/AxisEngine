@@ -13,7 +13,7 @@ namespace AxisEngine.OpenGLBackend
     internal class OpenGLFrameBuffer : IFrameBuffer
     {
         private FramebufferTarget _frameBufferTarget;
-        private int _texture;
+        private Dictionary<string, int> _textures; 
 
         public int Handle { get; }
 
@@ -24,6 +24,9 @@ namespace AxisEngine.OpenGLBackend
 
         public OpenGLFrameBuffer()
         {
+            _frameBufferTarget = FramebufferTarget.Framebuffer;
+            _textures = new Dictionary<string, int>();
+
             Handle = GL.GenFramebuffer();
         }
 
@@ -52,6 +55,8 @@ namespace AxisEngine.OpenGLBackend
 
         public void SetSpecification(FrameBufferSpec frameBufferSpec)
         {
+            FrameBufferSpec = frameBufferSpec;
+
             _frameBufferTarget = EnumsToOpenGL.Convert(frameBufferSpec.FrameBufferTarget);
 
             GL.BindFramebuffer(_frameBufferTarget, Handle);
@@ -61,9 +66,11 @@ namespace AxisEngine.OpenGLBackend
 
             foreach(var attachment in frameBufferSpec.FrameBufferAttachmentSpecs)
             {
-                GenTexture(out _texture);
+                GenTexture(out int texture);
 
-                CreateTexture(attachment, frameBufferSpec.Width, frameBufferSpec.Height, _texture);
+                CreateTexture(attachment, frameBufferSpec.Width, frameBufferSpec.Height, texture);
+
+                _textures.TryAdd(attachment.Name, texture);
             }
 
             var code = GL.CheckFramebufferStatus(_frameBufferTarget);
@@ -76,23 +83,30 @@ namespace AxisEngine.OpenGLBackend
 
         public void Bind()
         {
+            GL.Viewport(0, 0, Width, Height);
             GL.BindFramebuffer(_frameBufferTarget, Handle);
+            GL.Clear(ClearBufferMask.DepthBufferBit | ClearBufferMask.ColorBufferBit);
         }
 
         public void Unbind()
         {
             GL.BindFramebuffer(_frameBufferTarget, 0);
+            GL.Clear(ClearBufferMask.DepthBufferBit | ClearBufferMask.ColorBufferBit);
         }
 
         public void Unbind(int width, int height)
         {
             GL.BindFramebuffer(_frameBufferTarget, 0);
+            GL.Viewport(0, 0, width, height);
         }
 
-        public void Use(int unit)
+        public void Use(string name, int unit)
         {
-            GL.ActiveTexture(TextureUnit.Texture0 + unit);
-            GL.BindTexture(TextureTarget.Texture2D, _texture);
+            if(_textures.TryGetValue(name, out int texture))
+            {
+                GL.ActiveTexture(TextureUnit.Texture0 + unit);
+                GL.BindTexture(TextureTarget.Texture2D, texture);
+            }
         }
 
         public void Clear()
@@ -102,12 +116,21 @@ namespace AxisEngine.OpenGLBackend
 
         public void Resize(int width, int height)
         {
-            
+            FrameBufferSpec.Resize(width, height);
+            Dispose();
+
+            SetSpecification(FrameBufferSpec);
         }
 
         public void Dispose()
         {
-            if(Handle != 0)
+            foreach (var texture in _textures)
+            {
+                GL.BindTexture(TextureTarget.Texture2D, 0);
+                GL.DeleteTexture(texture.Value);
+            }
+
+            if (Handle != 0)
             {
                 GL.BindFramebuffer(FramebufferTarget.Framebuffer, 0);
                 GL.DeleteFramebuffer(Handle);

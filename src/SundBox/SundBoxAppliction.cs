@@ -142,7 +142,7 @@ namespace SundBox
             _entityStore.AddComponent(pointLight, new Transform()
             {
                 Position = _pointLightPosition,
-                Rotation = new Vector3(-45, 0, 0),
+                Rotation = new Vector3(-90, 0, 0),
                 Scale = new Vector3(10)
             });
             _entityStore.AddComponent(pointLight, new MeshRender()
@@ -250,8 +250,8 @@ namespace SundBox
 
             angle += dt * 10;
 
-            if (angle > 360)
-                angle = -360;
+            //if (angle > 360)
+                //angle = 0;
 
             angle2 += dt * 3;
 
